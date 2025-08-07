@@ -97,6 +97,8 @@ export default function Survey() {
   }, [])
 
   const startSurvey = async () => {
+    console.log('startSurvey called')
+    
     try {
       const response = await fetch(`/survey/${survey.id}/start`, {
         method: 'POST',
@@ -106,11 +108,22 @@ export default function Survey() {
         }
       })
       
+      console.log('Start survey response status:', response.status)
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Start survey failed:', response.status, errorText)
+        alert(`アンケート開始エラー: ${response.status}`)
+        return
+      }
+      
       const data = await response.json()
+      console.log('Survey started successfully:', data)
       setResponseId(data.id)
       setStartTime(new Date(data.started_at))
     } catch (error) {
       console.error('Failed to start survey:', error)
+      alert(`アンケート開始エラー: ${error.message}`)
     }
   }
 
@@ -121,7 +134,7 @@ export default function Survey() {
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: questionId,
+        question_id: parseInt(questionId),
         value
       }))
       
@@ -144,17 +157,25 @@ export default function Survey() {
   }
 
   const completeSurvey = async () => {
-    if (!responseId) return
+    console.log('completeSurvey called', { responseId, answersCount: Object.keys(answers).length })
+    
+    if (!responseId) {
+      console.error('No responseId available')
+      alert('エラー: アンケートが開始されていません')
+      return
+    }
     
     setIsSubmitting(true)
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: questionId,
+        question_id: parseInt(questionId),
         value
       }))
       
-      await fetch(`/survey/${survey.id}/complete`, {
+      console.log('Sending completion request', { answersArray, time_spent: timeSpent })
+      
+      const response = await fetch(`/survey/${survey.id}/complete`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -166,6 +187,18 @@ export default function Survey() {
         })
       })
       
+      console.log('Response status:', response.status)
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('API Error:', response.status, errorText)
+        alert(`エラーが発生しました: ${response.status} - ${errorText.substring(0, 100)}`)
+        return
+      }
+      
+      const result = await response.json()
+      console.log('Completion successful:', result)
+      
       setIsCompletionModalOpen(true)
       
       if (autoSaveInterval) {
@@ -173,6 +206,7 @@ export default function Survey() {
       }
     } catch (error) {
       console.error('Failed to complete survey:', error)
+      alert(`エラーが発生しました: ${error.message}`)
     } finally {
       setIsSubmitting(false)
     }

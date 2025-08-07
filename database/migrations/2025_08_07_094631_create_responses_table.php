@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('responses', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('user_id');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->uuid('survey_id');
             $table->timestamp('started_at')->useCurrent();
             $table->timestamp('completed_at')->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->boolean('is_completed')->default(false);
             $table->timestamps();
             
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            // $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('survey_id')->references('id')->on('surveys')->onDelete('cascade');
         });
     }

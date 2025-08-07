@@ -2,7 +2,7 @@ import React from 'react'
 import { Head, Link, usePage } from '@inertiajs/react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
-import { Clock, User, LogOut } from "lucide-react"
+import { Clock } from "lucide-react"
 
 interface Survey {
   id: number
@@ -54,7 +54,7 @@ export default function Home() {
                 </Link>
                 <div className="flex items-center space-x-2">
                   <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-slate-600" />
+                    <span className="text-slate-600 text-xs font-medium">K</span>
                   </div>
                   <span className="text-sm text-slate-600" data-testid="text-username">
                     {user?.firstName || user?.email || "ユーザー"}
@@ -66,7 +66,6 @@ export default function Home() {
                   onClick={handleLogout}
                   data-testid="button-logout"
                 >
-                  <LogOut className="w-4 h-4 mr-2" />
                   ログアウト
                 </Button>
               </div>

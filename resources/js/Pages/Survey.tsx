@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { Head, usePage, router } from '@inertiajs/react'
+import React, { useState, useEffect } from 'react'
+import { Head, usePage } from '@inertiajs/react'
 import { Card, CardContent } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
 import { ProgressBar } from "@/Components/survey/ProgressBar"
@@ -37,10 +37,6 @@ interface Response {
   timeSpent?: number
 }
 
-interface Answer {
-  questionId: number
-  value: string | string[]
-}
 
 interface SurveyPageProps {
   survey: Survey
@@ -57,13 +53,18 @@ export default function Survey() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({})
   const [responseId, setResponseId] = useState<number | null>(existingResponse?.id || null)
-  const [startTime, setStartTime] = useState<Date>(existingResponse ? new Date(existingResponse.startedAt) : new Date())
+  const [startTime, setStartTime] = useState<Date>(() => {
+    if (existingResponse?.startedAt) {
+      const date = new Date(existingResponse.startedAt)
+      return isNaN(date.getTime()) ? new Date() : date
+    }
+    return new Date()
+  })
   const [timeSpent, setTimeSpent] = useState<number>(0)
   const [isTimeWarningOpen, setIsTimeWarningOpen] = useState(false)
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [autoSaveInterval, setAutoSaveInterval] = useState<NodeJS.Timeout | null>(null)
+  const [autoSaveInterval, setAutoSaveInterval] = useState<ReturnType<typeof setInterval> | null>(null)
 
   const sortedQuestions = [...survey.questions].sort((a, b) => a.order - b.order)
   const currentQuestion = sortedQuestions[currentQuestionIndex]
@@ -90,7 +91,7 @@ export default function Survey() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTimeSpent(prev => prev + 1)
+      setTimeSpent((prev: number) => prev + 1)
     }, 1000)
     
     return () => clearInterval(interval)
@@ -120,17 +121,19 @@ export default function Survey() {
       const data = await response.json()
       console.log('Survey started successfully:', data)
       setResponseId(data.id)
-      setStartTime(new Date(data.started_at))
-    } catch (error) {
+      setStartTime(() => {
+        const date = new Date(data.started_at)
+        return isNaN(date.getTime()) ? new Date() : date
+      })
+    } catch (error: any) {
       console.error('Failed to start survey:', error)
-      alert(`アンケート開始エラー: ${error.message}`)
+      alert(`アンケート開始エラー: ${error?.message || 'Unknown error'}`)
     }
   }
 
   const saveAnswers = async () => {
     if (!responseId) return
     
-    setIsSaving(true)
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
@@ -152,7 +155,6 @@ export default function Survey() {
     } catch (error) {
       console.error('Failed to save answers:', error)
     } finally {
-      setIsSaving(false)
     }
   }
 
@@ -204,16 +206,16 @@ export default function Survey() {
       if (autoSaveInterval) {
         clearInterval(autoSaveInterval)
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to complete survey:', error)
-      alert(`エラーが発生しました: ${error.message}`)
+      alert(`エラーが発生しました: ${error?.message || 'Unknown error'}`)
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleAnswerChange = (value: string | string[]) => {
-    setAnswers(prev => ({
+    setAnswers((prev: Record<number, string | string[]>) => ({
       ...prev,
       [currentQuestion.id]: value
     }))
@@ -221,7 +223,7 @@ export default function Survey() {
 
   const handlePrevQuestion = () => {
     if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(prev => prev - 1)
+      setCurrentQuestionIndex((prev: number) => prev - 1)
     }
   }
 
@@ -229,7 +231,7 @@ export default function Survey() {
     await saveAnswers()
     
     if (currentQuestionIndex < sortedQuestions.length - 1) {
-      setCurrentQuestionIndex(prev => prev + 1)
+      setCurrentQuestionIndex((prev: number) => prev + 1)
     }
   }
 

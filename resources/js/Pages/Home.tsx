@@ -1,0 +1,142 @@
+import React from 'react'
+import { Head, Link, usePage } from '@inertiajs/react'
+import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
+import { Button } from "@/Components/ui/button"
+import { Clock, User, LogOut } from "lucide-react"
+
+interface Survey {
+  id: string
+  title: string
+  description?: string
+  timeLimit: number
+  isActive: boolean
+}
+
+interface HomeProps {
+  user: {
+    id: string
+    email?: string
+    firstName?: string
+    lastName?: string
+  }
+  surveys: Survey[]
+}
+
+export default function Home() {
+  const { user, surveys } = usePage().props as HomeProps
+
+  const handleLogout = () => {
+    window.location.href = "/logout"
+  }
+
+  return (
+    <>
+      <Head title="退職者アンケート - ホーム" />
+      
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+        <header className="bg-white shadow-sm border-b border-slate-200">
+          <div className="max-w-4xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-clipboard-list text-white text-sm"></i>
+                </div>
+                <h1 className="text-xl font-semibold text-slate-800" data-testid="title-header">
+                  退職者アンケート
+                </h1>
+              </div>
+              <div className="flex items-center space-x-4">
+                <Link href="/admin" className="text-sm text-blue-600 hover:text-blue-800">
+                  管理画面
+                </Link>
+                <Link href="/settings" className="text-sm text-blue-600 hover:text-blue-800">
+                  設定
+                </Link>
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
+                    <User className="w-4 h-4 text-slate-600" />
+                  </div>
+                  <span className="text-sm text-slate-600" data-testid="text-username">
+                    {user?.firstName || user?.email || "ユーザー"}
+                  </span>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleLogout}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  ログアウト
+                </Button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2" data-testid="title-available-surveys">
+              利用可能なアンケート
+            </h2>
+            <p className="text-slate-600" data-testid="text-survey-description">
+              以下のアンケートにご回答ください。制限時間内に完了していただく必要があります。
+            </p>
+          </div>
+
+          {surveys && surveys.length > 0 ? (
+            <div className="space-y-4">
+              {surveys.map((survey) => (
+                <Card key={survey.id} className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <span data-testid={`text-survey-title-${survey.id}`}>{survey.title}</span>
+                      <div className="flex items-center text-sm text-slate-500">
+                        <Clock className="w-4 h-4 mr-1" />
+                        <span data-testid={`text-time-limit-${survey.id}`}>
+                          {survey.timeLimit}分
+                        </span>
+                      </div>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {survey.description && (
+                      <p className="text-slate-600 mb-4" data-testid={`text-survey-description-${survey.id}`}>
+                        {survey.description}
+                      </p>
+                    )}
+                    <Link href={`/survey/${survey.id}`}>
+                      <Button data-testid={`button-start-survey-${survey.id}`}>
+                        アンケートを開始
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <p className="text-slate-500" data-testid="text-no-surveys">
+                  現在利用可能なアンケートはありません。
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="flex items-center space-x-2 mb-2">
+              <i className="fas fa-info-circle text-blue-600"></i>
+              <h3 className="font-semibold text-blue-800">ご注意</h3>
+            </div>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• アンケートは一度開始すると制限時間内に完了する必要があります</li>
+              <li>• 回答は自動的に保存されますが、完了ボタンを押すまで提出されません</li>
+              <li>• 途中で離脱した場合、後から続きを再開できます</li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </>
+  )
+}

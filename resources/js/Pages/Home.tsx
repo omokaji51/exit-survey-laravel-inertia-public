@@ -5,7 +5,7 @@ import { Button } from "@/Components/ui/button"
 import { Clock, User, LogOut } from "lucide-react"
 
 interface Survey {
-  id: string
+  id: number
   title: string
   description?: string
   timeLimit: number
@@ -14,7 +14,7 @@ interface Survey {
 
 interface HomeProps {
   user: {
-    id: string
+    id: number
     email?: string
     firstName?: string
     lastName?: string

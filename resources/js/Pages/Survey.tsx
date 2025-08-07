@@ -7,10 +7,10 @@ import { SurveyTimer } from "@/Components/survey/SurveyTimer"
 import { QuestionRenderer } from "@/Components/survey/QuestionRenderer"
 import { TimeWarningModal } from "@/Components/survey/TimeWarningModal"
 import { CompletionModal } from "@/Components/survey/CompletionModal"
-import { ArrowLeft, ArrowRight, Save, CheckCircle } from "lucide-react"
+import { ChevronLeft, ChevronRight, Save, User } from "lucide-react"
 
 interface Question {
-  id: string
+  id: number
   title: string
   type: string
   options: string[] | null
@@ -19,7 +19,7 @@ interface Question {
 }
 
 interface Survey {
-  id: string
+  id: number
   title: string
   description?: string
   timeLimit: number
@@ -28,9 +28,9 @@ interface Survey {
 }
 
 interface Response {
-  id: string
-  userId: string
-  surveyId: string
+  id: number
+  userId: number
+  surveyId: number
   startedAt: string
   completedAt?: string
   isCompleted: boolean
@@ -38,7 +38,7 @@ interface Response {
 }
 
 interface Answer {
-  questionId: string
+  questionId: number
   value: string | string[]
 }
 
@@ -46,7 +46,7 @@ interface SurveyPageProps {
   survey: Survey
   existingResponse?: Response
   user: {
-    id: string
+    id: number
     email?: string
   }
 }
@@ -55,8 +55,8 @@ export default function Survey() {
   const { survey, existingResponse, user } = usePage().props as SurveyPageProps
   
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
-  const [responseId, setResponseId] = useState<string | null>(existingResponse?.id || null)
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>({})
+  const [responseId, setResponseId] = useState<number | null>(existingResponse?.id || null)
   const [startTime, setStartTime] = useState<Date>(existingResponse ? new Date(existingResponse.startedAt) : new Date())
   const [timeSpent, setTimeSpent] = useState<number>(0)
   const [isTimeWarningOpen, setIsTimeWarningOpen] = useState(false)
@@ -97,6 +97,8 @@ export default function Survey() {
   }, [])
 
   const startSurvey = async () => {
+    console.log('startSurvey called')
+    
     try {
       const response = await fetch(`/survey/${survey.id}/start`, {
         method: 'POST',
@@ -106,11 +108,22 @@ export default function Survey() {
         }
       })
       
+      console.log('Start survey response status:', response.status)
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Start survey failed:', response.status, errorText)
+        alert(`アンケート開始エラー: ${response.status}`)
+        return
+      }
+      
       const data = await response.json()
+      console.log('Survey started successfully:', data)
       setResponseId(data.id)
       setStartTime(new Date(data.started_at))
     } catch (error) {
       console.error('Failed to start survey:', error)
+      alert(`アンケート開始エラー: ${error.message}`)
     }
   }
 
@@ -121,7 +134,7 @@ export default function Survey() {
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: questionId,
+        question_id: parseInt(questionId),
         value
       }))
       
@@ -144,17 +157,25 @@ export default function Survey() {
   }
 
   const completeSurvey = async () => {
-    if (!responseId) return
+    console.log('completeSurvey called', { responseId, answersCount: Object.keys(answers).length })
+    
+    if (!responseId) {
+      console.error('No responseId available')
+      alert('エラー: アンケートが開始されていません')
+      return
+    }
     
     setIsSubmitting(true)
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: questionId,
+        question_id: parseInt(questionId),
         value
       }))
       
-      await fetch(`/survey/${survey.id}/complete`, {
+      console.log('Sending completion request', { answersArray, time_spent: timeSpent })
+      
+      const response = await fetch(`/survey/${survey.id}/complete`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -166,6 +187,18 @@ export default function Survey() {
         })
       })
       
+      console.log('Response status:', response.status)
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('API Error:', response.status, errorText)
+        alert(`エラーが発生しました: ${response.status} - ${errorText.substring(0, 100)}`)
+        return
+      }
+      
+      const result = await response.json()
+      console.log('Completion successful:', result)
+      
       setIsCompletionModalOpen(true)
       
       if (autoSaveInterval) {
@@ -173,6 +206,7 @@ export default function Survey() {
       }
     } catch (error) {
       console.error('Failed to complete survey:', error)
+      alert(`エラーが発生しました: ${error.message}`)
     } finally {
       setIsSubmitting(false)
     }
@@ -225,15 +259,30 @@ export default function Survey() {
         <header className="bg-white shadow-sm border-b border-slate-200">
           <div className="max-w-4xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-semibold text-slate-800" data-testid="title-survey">
-                {survey.title}
-              </h1>
-              <SurveyTimer 
-                timeLimit={survey.timeLimit} 
-                startTime={startTime}
-                onTimeWarning={handleTimeWarning}
-                onTimeUp={handleTimeUp}
-              />
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-clipboard-list text-white text-sm"></i>
+                </div>
+                <h1 className="text-xl font-semibold text-slate-800" data-testid="title-survey">
+                  {survey.title}
+                </h1>
+              </div>
+              <div className="flex items-center space-x-4">
+                <SurveyTimer 
+                  timeLimit={survey.timeLimit} 
+                  startTime={startTime}
+                  onTimeWarning={handleTimeWarning}
+                  onTimeUp={handleTimeUp}
+                />
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
+                    <User className="w-4 h-4 text-slate-600" />
+                  </div>
+                  <span className="text-sm text-slate-600" data-testid="text-username">
+                    {user?.email || "ユーザー"}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </header>
@@ -246,51 +295,43 @@ export default function Survey() {
             />
           </div>
 
-          <Card className="mb-6">
-            <CardContent className="p-6">
-              <div className="mb-6">
-                <h2 className="text-lg font-medium mb-1" data-testid={`question-title-${currentQuestion?.id}`}>
-                  質問 {currentQuestionIndex + 1}
-                </h2>
-                {currentQuestion && (
-                  <QuestionRenderer
-                    question={currentQuestion}
-                    value={answers[currentQuestion.id] || ''}
-                    onChange={handleAnswerChange}
-                  />
-                )}
+          <Card className="bg-white rounded-xl shadow-sm border border-slate-200">
+            <CardContent className="p-8">
+              {currentQuestion && (
+                <QuestionRenderer
+                  question={currentQuestion}
+                  questionNumber={currentQuestionIndex + 1}
+                  value={answers[currentQuestion.id] || ''}
+                  onChange={handleAnswerChange}
+                />
+              )}
+
+              <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center space-x-2 text-sm text-slate-500">
+                  <Save className="w-4 h-4 text-green-500" />
+                  <span data-testid="text-auto-save">自動保存済み</span>
+                </div>
               </div>
 
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between pt-8 border-t border-slate-200">
                 <Button
                   variant="outline"
                   onClick={handlePrevQuestion}
                   disabled={isFirstQuestion}
                   data-testid="button-prev-question"
                 >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  前の質問
+                  <ChevronLeft className="w-4 h-4 mr-2" />
+                  前へ
                 </Button>
-                
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    onClick={saveAnswers}
-                    disabled={isSaving}
-                    data-testid="button-save"
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {isSaving ? '保存中...' : '保存'}
-                  </Button>
-                  
+
+                <div className="flex items-center space-x-4">
                   {isLastQuestion ? (
                     <Button
                       onClick={completeSurvey}
                       disabled={!isCurrentQuestionAnswered || isSubmitting}
                       data-testid="button-complete"
                     >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      {isSubmitting ? '送信中...' : 'アンケートを完了'}
+                      {isSubmitting ? '送信中...' : '完了'}
                     </Button>
                   ) : (
                     <Button
@@ -298,8 +339,8 @@ export default function Survey() {
                       disabled={!isCurrentQuestionAnswered}
                       data-testid="button-next-question"
                     >
-                      次の質問
-                      <ArrowRight className="w-4 h-4 ml-2" />
+                      次へ
+                      <ChevronRight className="w-4 h-4 ml-2" />
                     </Button>
                   )}
                 </div>
@@ -307,17 +348,6 @@ export default function Survey() {
             </CardContent>
           </Card>
 
-          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <div className="flex items-center space-x-2 mb-2">
-              <i className="fas fa-info-circle text-blue-600"></i>
-              <h3 className="font-semibold text-blue-800">ご注意</h3>
-            </div>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>• 回答は自動的に保存されますが、完了ボタンを押すまで提出されません</li>
-              <li>• 必須の質問には必ず回答してください</li>
-              <li>• 制限時間内に完了しない場合、その時点までの回答が自動的に提出されます</li>
-            </ul>
-          </div>
         </main>
 
         <TimeWarningModal 

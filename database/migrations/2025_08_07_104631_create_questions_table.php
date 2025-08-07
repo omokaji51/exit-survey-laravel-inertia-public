@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('questions', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('survey_id');
+            $table->id();
+            $table->foreignId('survey_id');
             $table->string('type');
             $table->text('title');
             $table->text('description')->nullable();

@@ -1,10 +1,11 @@
 import React from "react"
+import { Label } from "@/Components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/Components/ui/radio-group"
 import { Checkbox } from "@/Components/ui/checkbox"
 import { Textarea } from "@/Components/ui/textarea"
 
 interface Question {
-  id: string
+  id: number
   title: string
   type: string
   options: string[] | null
@@ -14,11 +15,12 @@ interface Question {
 
 interface QuestionRendererProps {
   question: Question
+  questionNumber: number
   value: string | string[]
   onChange: (value: string | string[]) => void
 }
 
-export function QuestionRenderer({ question, value, onChange }: QuestionRendererProps) {
+export function QuestionRenderer({ question, questionNumber, value, onChange }: QuestionRendererProps) {
   const handleRadioChange = (value: string) => {
     onChange(value)
   }
@@ -59,44 +61,55 @@ export function QuestionRenderer({ question, value, onChange }: QuestionRenderer
           <RadioGroup
             value={value as string}
             onValueChange={handleRadioChange}
-            className="space-y-2 mt-3"
             data-testid={`radio-group-${question.id}`}
           >
-            {options.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2">
-                <RadioGroupItem 
-                  value={option} 
-                  id={`${question.id}-option-${index}`}
-                  data-testid={`radio-option-${question.id}-${index}`}
-                />
-                <label 
-                  htmlFor={`${question.id}-option-${index}`}
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            <div className="space-y-3">
+              {options.map((option, index) => (
+                <div 
+                  key={index} 
+                  className="flex items-center p-4 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
                 >
-                  {option}
-                </label>
-              </div>
-            ))}
+                  <RadioGroupItem 
+                    value={option} 
+                    id={`option-${index}`}
+                    className="mr-3"
+                    data-testid={`radio-option-${index}`}
+                  />
+                  <Label 
+                    htmlFor={`option-${index}`} 
+                    className="flex-grow cursor-pointer text-slate-700"
+                    data-testid={`label-option-${index}`}
+                  >
+                    {option}
+                  </Label>
+                </div>
+              ))}
+            </div>
           </RadioGroup>
         )
       
       case 'checkbox':
         return (
-          <div className="space-y-2 mt-3" data-testid={`checkbox-group-${question.id}`}>
+          <div className="space-y-3" data-testid={`checkbox-group-${question.id}`}>
             {options.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2">
+              <div 
+                key={index} 
+                className="flex items-center p-4 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
+              >
                 <Checkbox 
-                  id={`${question.id}-option-${index}`}
+                  id={`checkbox-option-${index}`}
                   checked={Array.isArray(value) && value.includes(option)}
                   onCheckedChange={() => handleCheckboxChange(option)}
+                  className="mr-3"
                   data-testid={`checkbox-option-${question.id}-${index}`}
                 />
-                <label
-                  htmlFor={`${question.id}-option-${index}`}
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                <Label
+                  htmlFor={`checkbox-option-${index}`}
+                  className="flex-grow cursor-pointer text-slate-700"
+                  data-testid={`checkbox-label-${index}`}
                 >
                   {option}
-                </label>
+                </Label>
               </div>
             ))}
           </div>
@@ -128,35 +141,42 @@ export function QuestionRenderer({ question, value, onChange }: QuestionRenderer
     }
   }
 
-  if (question.type === 'textarea') {
-    return (
-      <div className="space-y-2">
-        <label 
-          htmlFor={`textarea-${question.id}`}
-          className="text-sm font-medium leading-none"
-        >
-          {question.title}
-          {question.required && <span className="text-red-500 ml-1">*</span>}
-        </label>
-        <Textarea
-          id={`textarea-${question.id}`}
-          value={value as string}
-          onChange={handleTextChange}
-          placeholder="ここに回答を入力してください"
-          className="min-h-[120px]"
-          data-testid={`textarea-${question.id}`}
-        />
-      </div>
-    )
-  }
+  const renderQuestionContent = () => {
+    if (question.type === 'textarea') {
+      return (
+        <div className="space-y-4">
+          <Textarea
+            value={value as string}
+            onChange={handleTextChange}
+            rows={6}
+            placeholder="こちらにご意見をご記入ください..."
+            className="w-full resize-none"
+            data-testid="textarea-response"
+          />
+          <div className="flex items-center justify-between text-sm text-slate-500">
+            <span>任意回答</span>
+            <span data-testid="character-count">{(value as string).length} 文字</span>
+          </div>
+        </div>
+      );
+    }
+    
+    return renderOptions();
+  };
 
   return (
-    <div className="space-y-2">
-      <div className="text-sm font-medium leading-none">
-        {question.title}
-        {question.required && <span className="text-red-500 ml-1">*</span>}
+    <div className="mb-12" data-testid={`question-${question.id}`}>
+      <div className="flex items-start space-x-3 mb-6">
+        <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">
+          {questionNumber}
+        </span>
+        <div className="flex-grow">
+          <h2 className="text-lg font-semibold text-slate-800 mb-2" data-testid={`question-title-${question.id}`}>
+            {question.title}
+          </h2>
+          {renderQuestionContent()}
+        </div>
       </div>
-      {renderOptions()}
     </div>
   )
 }

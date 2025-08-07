@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('answers', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('response_id');
-            $table->uuid('question_id');
+            $table->id();
+            $table->foreignId('response_id');
+            $table->foreignId('question_id');
             $table->text('value');
             $table->timestamps();
             

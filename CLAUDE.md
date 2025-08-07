@@ -27,19 +27,20 @@
 ### 主要テーブル
 
 #### users テーブル
-- `id`: UUID (Primary Key)
+- `id`: Auto Increment (Primary Key)
 - `email`: ユーザーメールアドレス
 - `first_name`, `last_name`: 氏名
+- `password`: パスワード（ハッシュ化）
 
 #### surveys テーブル
-- `id`: UUID (Primary Key)  
+- `id`: Auto Increment (Primary Key)  
 - `title`: アンケートタイトル
 - `description`: 説明
 - `time_limit`: 制限時間（分）
 - `is_active`: 有効フラグ
 
 #### questions テーブル
-- `id`: UUID (Primary Key)
+- `id`: Auto Increment (Primary Key)
 - `survey_id`: アンケートID (Foreign Key)
 - `type`: 質問タイプ (text, textarea, radio, checkbox など)
 - `title`: 質問タイトル
@@ -48,7 +49,7 @@
 - `order`: 表示順序
 
 #### responses テーブル  
-- `id`: UUID (Primary Key)
+- `id`: Auto Increment (Primary Key)
 - `user_id`: ユーザーID (Foreign Key)
 - `survey_id`: アンケートID (Foreign Key)
 - `started_at`: 開始日時
@@ -57,10 +58,10 @@
 - `is_completed`: 完了フラグ
 
 #### answers テーブル
-- `id`: UUID (Primary Key)
+- `id`: Auto Increment (Primary Key)
 - `response_id`: 回答ID (Foreign Key)
 - `question_id`: 質問ID (Foreign Key)
-- `value`: 回答内容 (JSON)
+- `value`: 回答内容 (TEXT)
 
 #### admin_settings テーブル
 - システム設定を格納
@@ -146,7 +147,20 @@ database/
 - CSRF保護
 - XSS対策（React自動エスケープ）
 - SQL インジェクション対策（Eloquent ORM）
-- UUID使用による推測困難なID
+- Auto Increment IDによる効率的なデータ管理
+
+## テスト用アカウント
+
+システムの動作確認には以下のダミーアカウントをご利用ください：
+
+**ダミーユーザー**
+- **メールアドレス**: `dummy@example.com`
+- **パスワード**: `dummy`
+
+このアカウントでは以下が利用可能です：
+- 退職者アンケートの回答（サンプルデータ付き）
+- アンケート一覧の閲覧
+- 管理者画面の確認
 
 ## 現在のブランチ
 - メインブランチ: `main`

@@ -82,7 +82,7 @@ class AdminController extends Controller
         if ($settings) {
             $settings->update($validated);
         } else {
-            AdminSetting::create(array_merge($validated, ['id' => \Illuminate\Support\Str::uuid()]));
+            AdminSetting::create($validated);
         }
 
         return redirect()->back()->with('success', '設定が保存されました。');

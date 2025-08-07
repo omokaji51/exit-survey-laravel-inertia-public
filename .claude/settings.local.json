@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:*)",
+      "Bash(rm:*)",
+      "Bash(npm install)",
+      "Bash(./vendor/bin/sail artisan migrate:status)",
+      "Bash(php artisan migrate:*)",
+      "Bash(./vendor/bin/sail artisan:*)",
+      "Bash(./vendor/bin/sail mysql:*)"
+    ],
+    "deny": []
+  }
+}

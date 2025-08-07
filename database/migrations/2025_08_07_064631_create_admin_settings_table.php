@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('admin_settings', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
             $table->string('notification_email')->nullable();
             $table->string('from_email')->default('noreply@survey.app');
             $table->boolean('email_notifications_enabled')->default(true);

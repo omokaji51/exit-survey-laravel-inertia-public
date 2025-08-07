@@ -24,7 +24,6 @@ class ResponseController extends Controller
         }
 
         $response = Response::create([
-            'id' => Str::uuid(),
             'user_id' => $user->id,
             'survey_id' => $survey->id,
             'started_at' => now(),
@@ -49,7 +48,6 @@ class ResponseController extends Controller
                     'question_id' => $answerData['question_id'],
                 ],
                 [
-                    'id' => Str::uuid(),
                     'value' => $answerData['value'],
                 ]
             );
@@ -77,7 +75,6 @@ class ResponseController extends Controller
                     'question_id' => $answerData['question_id'],
                 ],
                 [
-                    'id' => Str::uuid(),
                     'value' => $answerData['value'],
                 ]
             );

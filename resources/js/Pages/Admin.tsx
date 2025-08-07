@@ -5,7 +5,7 @@ import { Button } from "@/Components/ui/button"
 import { BarChart, Users, FileText, Trash2 } from "lucide-react"
 
 interface Survey {
-  id: string
+  id: number
   title: string
   responses_count: number
 }

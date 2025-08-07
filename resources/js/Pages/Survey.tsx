@@ -10,7 +10,7 @@ import { CompletionModal } from "@/Components/survey/CompletionModal"
 import { ArrowLeft, ArrowRight, Save, CheckCircle } from "lucide-react"
 
 interface Question {
-  id: string
+  id: number
   title: string
   type: string
   options: string[] | null
@@ -19,7 +19,7 @@ interface Question {
 }
 
 interface Survey {
-  id: string
+  id: number
   title: string
   description?: string
   timeLimit: number
@@ -28,9 +28,9 @@ interface Survey {
 }
 
 interface Response {
-  id: string
-  userId: string
-  surveyId: string
+  id: number
+  userId: number
+  surveyId: number
   startedAt: string
   completedAt?: string
   isCompleted: boolean
@@ -38,7 +38,7 @@ interface Response {
 }
 
 interface Answer {
-  questionId: string
+  questionId: number
   value: string | string[]
 }
 
@@ -46,7 +46,7 @@ interface SurveyPageProps {
   survey: Survey
   existingResponse?: Response
   user: {
-    id: string
+    id: number
     email?: string
   }
 }
@@ -55,8 +55,8 @@ export default function Survey() {
   const { survey, existingResponse, user } = usePage().props as SurveyPageProps
   
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
-  const [responseId, setResponseId] = useState<string | null>(existingResponse?.id || null)
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>({})
+  const [responseId, setResponseId] = useState<number | null>(existingResponse?.id || null)
   const [startTime, setStartTime] = useState<Date>(existingResponse ? new Date(existingResponse.startedAt) : new Date())
   const [timeSpent, setTimeSpent] = useState<number>(0)
   const [isTimeWarningOpen, setIsTimeWarningOpen] = useState(false)

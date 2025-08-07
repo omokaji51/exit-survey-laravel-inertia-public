@@ -4,7 +4,7 @@ import { Checkbox } from "@/Components/ui/checkbox"
 import { Textarea } from "@/Components/ui/textarea"
 
 interface Question {
-  id: string
+  id: number
   title: string
   type: string
   options: string[] | null

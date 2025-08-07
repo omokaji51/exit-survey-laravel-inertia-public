@@ -7,7 +7,7 @@ import { SurveyTimer } from "@/Components/survey/SurveyTimer"
 import { QuestionRenderer } from "@/Components/survey/QuestionRenderer"
 import { TimeWarningModal } from "@/Components/survey/TimeWarningModal"
 import { CompletionModal } from "@/Components/survey/CompletionModal"
-import { ArrowLeft, ArrowRight, Save, CheckCircle } from "lucide-react"
+import { ChevronLeft, ChevronRight, Save, User } from "lucide-react"
 
 interface Question {
   id: number
@@ -259,15 +259,30 @@ export default function Survey() {
         <header className="bg-white shadow-sm border-b border-slate-200">
           <div className="max-w-4xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-semibold text-slate-800" data-testid="title-survey">
-                {survey.title}
-              </h1>
-              <SurveyTimer 
-                timeLimit={survey.timeLimit} 
-                startTime={startTime}
-                onTimeWarning={handleTimeWarning}
-                onTimeUp={handleTimeUp}
-              />
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-clipboard-list text-white text-sm"></i>
+                </div>
+                <h1 className="text-xl font-semibold text-slate-800" data-testid="title-survey">
+                  {survey.title}
+                </h1>
+              </div>
+              <div className="flex items-center space-x-4">
+                <SurveyTimer 
+                  timeLimit={survey.timeLimit} 
+                  startTime={startTime}
+                  onTimeWarning={handleTimeWarning}
+                  onTimeUp={handleTimeUp}
+                />
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
+                    <User className="w-4 h-4 text-slate-600" />
+                  </div>
+                  <span className="text-sm text-slate-600" data-testid="text-username">
+                    {user?.email || "ユーザー"}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </header>
@@ -280,51 +295,43 @@ export default function Survey() {
             />
           </div>
 
-          <Card className="mb-6">
-            <CardContent className="p-6">
-              <div className="mb-6">
-                <h2 className="text-lg font-medium mb-1" data-testid={`question-title-${currentQuestion?.id}`}>
-                  質問 {currentQuestionIndex + 1}
-                </h2>
-                {currentQuestion && (
-                  <QuestionRenderer
-                    question={currentQuestion}
-                    value={answers[currentQuestion.id] || ''}
-                    onChange={handleAnswerChange}
-                  />
-                )}
+          <Card className="bg-white rounded-xl shadow-sm border border-slate-200">
+            <CardContent className="p-8">
+              {currentQuestion && (
+                <QuestionRenderer
+                  question={currentQuestion}
+                  questionNumber={currentQuestionIndex + 1}
+                  value={answers[currentQuestion.id] || ''}
+                  onChange={handleAnswerChange}
+                />
+              )}
+
+              <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center space-x-2 text-sm text-slate-500">
+                  <Save className="w-4 h-4 text-green-500" />
+                  <span data-testid="text-auto-save">自動保存済み</span>
+                </div>
               </div>
 
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between pt-8 border-t border-slate-200">
                 <Button
                   variant="outline"
                   onClick={handlePrevQuestion}
                   disabled={isFirstQuestion}
                   data-testid="button-prev-question"
                 >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  前の質問
+                  <ChevronLeft className="w-4 h-4 mr-2" />
+                  前へ
                 </Button>
-                
-                <div className="flex space-x-2">
-                  <Button
-                    variant="outline"
-                    onClick={saveAnswers}
-                    disabled={isSaving}
-                    data-testid="button-save"
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {isSaving ? '保存中...' : '保存'}
-                  </Button>
-                  
+
+                <div className="flex items-center space-x-4">
                   {isLastQuestion ? (
                     <Button
                       onClick={completeSurvey}
                       disabled={!isCurrentQuestionAnswered || isSubmitting}
                       data-testid="button-complete"
                     >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      {isSubmitting ? '送信中...' : 'アンケートを完了'}
+                      {isSubmitting ? '送信中...' : '完了'}
                     </Button>
                   ) : (
                     <Button
@@ -332,8 +339,8 @@ export default function Survey() {
                       disabled={!isCurrentQuestionAnswered}
                       data-testid="button-next-question"
                     >
-                      次の質問
-                      <ArrowRight className="w-4 h-4 ml-2" />
+                      次へ
+                      <ChevronRight className="w-4 h-4 ml-2" />
                     </Button>
                   )}
                 </div>
@@ -341,17 +348,6 @@ export default function Survey() {
             </CardContent>
           </Card>
 
-          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <div className="flex items-center space-x-2 mb-2">
-              <i className="fas fa-info-circle text-blue-600"></i>
-              <h3 className="font-semibold text-blue-800">ご注意</h3>
-            </div>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>• 回答は自動的に保存されますが、完了ボタンを押すまで提出されません</li>
-              <li>• 必須の質問には必ず回答してください</li>
-              <li>• 制限時間内に完了しない場合、その時点までの回答が自動的に提出されます</li>
-            </ul>
-          </div>
         </main>
 
         <TimeWarningModal 

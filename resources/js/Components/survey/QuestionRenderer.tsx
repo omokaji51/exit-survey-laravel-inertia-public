@@ -67,17 +67,22 @@ export function QuestionRenderer({ question, questionNumber, value, onChange }: 
               {options.map((option, index) => (
                 <div 
                   key={index} 
-                  className="flex items-center p-4 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
+                  className={`flex items-center p-4 border rounded-lg cursor-pointer transition-colors ${
+                    value === option 
+                      ? 'border-blue-500 bg-blue-50' 
+                      : 'border-slate-200 hover:bg-slate-50'
+                  }`}
+                  onClick={() => handleRadioChange(option)}
                 >
                   <RadioGroupItem 
                     value={option} 
                     id={`option-${index}`}
-                    className="mr-3"
+                    className="mr-3 pointer-events-none"
                     data-testid={`radio-option-${index}`}
                   />
                   <Label 
                     htmlFor={`option-${index}`} 
-                    className="flex-grow cursor-pointer text-slate-700"
+                    className="flex-grow cursor-pointer text-slate-700 pointer-events-none"
                     data-testid={`label-option-${index}`}
                   >
                     {option}
@@ -94,18 +99,23 @@ export function QuestionRenderer({ question, questionNumber, value, onChange }: 
             {options.map((option, index) => (
               <div 
                 key={index} 
-                className="flex items-center p-4 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
+                className={`flex items-center p-4 border rounded-lg cursor-pointer transition-colors ${
+                  Array.isArray(value) && value.includes(option)
+                    ? 'border-blue-500 bg-blue-50' 
+                    : 'border-slate-200 hover:bg-slate-50'
+                }`}
+                onClick={() => handleCheckboxChange(option)}
               >
                 <Checkbox 
                   id={`checkbox-option-${index}`}
                   checked={Array.isArray(value) && value.includes(option)}
                   onCheckedChange={() => handleCheckboxChange(option)}
-                  className="mr-3"
+                  className="mr-3 pointer-events-none"
                   data-testid={`checkbox-option-${question.id}-${index}`}
                 />
                 <Label
                   htmlFor={`checkbox-option-${index}`}
-                  className="flex-grow cursor-pointer text-slate-700"
+                  className="flex-grow cursor-pointer text-slate-700 pointer-events-none"
                   data-testid={`checkbox-label-${index}`}
                 >
                   {option}

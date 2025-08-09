@@ -16,7 +16,10 @@ export function SurveyTimer({
   onTimeUp,
   isPaused = false
 }: SurveyTimerProps) {
-  const [timeRemaining, setTimeRemaining] = useState<number>(timeLimit * 60)
+  const [timeRemaining, setTimeRemaining] = useState<number>(() => {
+    const limit = Number(timeLimit) || 30 // Default to 30 minutes if timeLimit is invalid
+    return limit * 60
+  })
   const [isWarningTriggered, setIsWarningTriggered] = useState<boolean>(false)
 
   useEffect(() => {
@@ -25,7 +28,8 @@ export function SurveyTimer({
     const calculateTimeRemaining = () => {
       const now = new Date()
       const elapsedSeconds = Math.floor((now.getTime() - startTime.getTime()) / 1000)
-      const remainingSeconds = Math.max(0, timeLimit * 60 - elapsedSeconds)
+      const limit = Number(timeLimit) || 30 // Default to 30 minutes if timeLimit is invalid
+      const remainingSeconds = Math.max(0, limit * 60 - elapsedSeconds)
       
       setTimeRemaining(remainingSeconds)
       
@@ -46,12 +50,13 @@ export function SurveyTimer({
     return () => clearInterval(timerId)
   }, [timeLimit, startTime, onTimeWarning, onTimeUp, isWarningTriggered, isPaused])
 
-  const minutes = Math.floor(timeRemaining / 60)
-  const seconds = timeRemaining % 60
+  const safeTimeRemaining = Number.isFinite(timeRemaining) ? timeRemaining : 0
+  const minutes = Math.floor(safeTimeRemaining / 60)
+  const seconds = safeTimeRemaining % 60
 
   const getTimerColor = () => {
-    if (timeRemaining <= 300) return "text-red-600" // Less than 5 minutes
-    if (timeRemaining <= 600) return "text-amber-500" // Less than 10 minutes
+    if (safeTimeRemaining <= 300) return "text-red-600" // Less than 5 minutes
+    if (safeTimeRemaining <= 600) return "text-amber-500" // Less than 10 minutes
     return "text-slate-600"
   }
 

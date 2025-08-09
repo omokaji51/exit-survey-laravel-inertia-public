@@ -1,66 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 退職者アンケートシステム
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+時間制限付きWebアンケートアプリケーションです。退職者からのフィードバック収集を効率化し、貴重な意見を体系的に管理できます。
 
-## About Laravel
+## システム概要
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+企業の退職プロセスにおけるフィードバック収集を目的とした、リアルタイム自動保存機能付きのアンケートシステムです。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 主要機能
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**一般ユーザー機能**
+- メールアドレスによる簡易ログイン（初回自動登録）
+- 制限時間付きアンケート実行
+- 自動保存機能（30秒間隔）
+- プログレスバー・時間警告表示
+- 中断・再開機能
 
-## Learning Laravel
+**管理者機能**
+- 回答統計ダッシュボード
+- 回答データの管理・削除
+- システム設定変更
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 技術スタック
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### バックエンド
+- **フレームワーク**: Laravel 10
+- **言語**: PHP 8.1+
+- **データベース**: MySQL 8.0
+- **認証**: Laravel Sanctum
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### フロントエンド
+- **フレームワーク**: React 19.1 + TypeScript
+- **UI**: Inertia.js 2.0 + Radix UI + Tailwind CSS 4.1
+- **ビルド**: Vite 5.0
 
-## Laravel Sponsors
+### インフラ
+- **コンテナ**: Laravel Sail (Docker Compose)
+- **開発環境**: Docker (PHP 8.4, MySQL 8.0)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## セットアップ
 
-### Premium Partners
+### 前提条件
+- Docker Desktop
+- Git
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### 開発環境構築
 
-## Contributing
+```bash
+# リポジトリクローン
+git clone <repository-url>
+cd devin-exit-survey
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Sail起動
+./vendor/bin/sail up -d
 
-## Code of Conduct
+# 依存関係インストール
+./vendor/bin/sail npm install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# フロントエンド開発サーバー起動
+npm run dev
+```
 
-## Security Vulnerabilities
+### データベースセットアップ
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# マイグレーション実行
+./vendor/bin/sail artisan migrate
 
-## License
+# シードデータ投入（オプション）
+./vendor/bin/sail artisan db:seed
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 使用方法
+
+### テスト用アカウント
+
+**ダミーユーザー**
+- **メールアドレス**: `dummy@example.com`
+- **認証**: パスワード不要（メールアドレスのみ）
+
+このアカウントで以下の機能を確認できます：
+- 退職者アンケートの回答
+- 管理者画面の確認
+
+### 主要エンドポイント
+
+#### 一般ユーザー
+- `/` - ホーム画面（アンケート一覧）
+- `/survey/{survey}` - アンケート実行
+- `/login` - ログイン
+
+#### 管理者
+- `/admin` - 管理ダッシュボード
+- `/admin/responses` - 回答一覧
+- `/settings` - システム設定
+
+## データベース設計
+
+### 主要テーブル
+
+- **users**: ユーザー情報
+- **surveys**: アンケート定義
+- **questions**: 質問項目
+- **responses**: 回答セッション
+- **answers**: 個別回答データ
+- **admin_settings**: システム設定
+
+## 開発コマンド
+
+```bash
+# 開発サーバー起動
+./vendor/bin/sail up -d
+npm run dev
+
+# ビルド
+npm run build
+
+# テスト実行
+./vendor/bin/sail artisan test
+
+# キャッシュクリア
+./vendor/bin/sail artisan cache:clear
+```
+
+## ディレクトリ構造
+
+```
+app/
+├── Models/           # Eloquentモデル
+├── Http/Controllers/ # コントローラー
+└── ...
+
+resources/
+├── js/
+│   ├── Pages/       # Inertia.js ページ
+│   ├── Components/  # 共通コンポーネント
+│   └── lib/         # ユーティリティ
+└── css/             # スタイル
+
+database/
+├── migrations/      # マイグレーション
+└── seeders/        # シードデータ
+```
+
+## セキュリティ機能
+
+- CSRF保護
+- XSS対策（React自動エスケープ）
+- SQL インジェクション対策（Eloquent ORM）
+- Auto Increment IDによるデータ管理
+
+## 技術的特徴
+
+- **リアルタイム自動保存**: データ損失防止
+- **タイマー機能**: 制限時間の可視化
+- **レスポンシブデザイン**: マルチデバイス対応
+- **型安全性**: TypeScript完全対応
+
+## ライセンス
+
+MIT License

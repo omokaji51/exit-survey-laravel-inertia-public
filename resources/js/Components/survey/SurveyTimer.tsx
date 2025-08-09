@@ -60,12 +60,50 @@ export function SurveyTimer({
     return "text-slate-600"
   }
 
+  const getProgressPercentage = () => {
+    const limit = Number(timeLimit) || 30
+    const totalSeconds = limit * 60
+    const elapsedSeconds = totalSeconds - safeTimeRemaining
+    return Math.min(100, Math.max(0, (elapsedSeconds / totalSeconds) * 100))
+  }
+
+  const getProgressBarColor = () => {
+    if (safeTimeRemaining <= 300) return "bg-red-500" // Less than 5 minutes - red
+    if (safeTimeRemaining <= 600) return "bg-amber-500" // Less than 10 minutes - amber
+    return "bg-blue-500" // Normal - blue
+  }
+
+  const getBackgroundColor = () => {
+    if (safeTimeRemaining <= 300) return "bg-red-50 border-red-200" // Less than 5 minutes
+    if (safeTimeRemaining <= 600) return "bg-amber-50 border-amber-200" // Less than 10 minutes
+    return "bg-orange-50 border-orange-200" // Normal - light orange
+  }
+
   return (
-    <div className="flex items-center space-x-2" data-testid="survey-timer">
-      <Clock className={`w-4 h-4 ${getTimerColor()}`} />
-      <span className={`font-mono font-medium ${getTimerColor()}`} data-testid="timer-display">
-        {minutes.toString().padStart(2, "0")}:{seconds.toString().padStart(2, "0")}
-      </span>
+    <div className={`p-3 rounded-lg border space-y-2 ${getBackgroundColor()}`} data-testid="survey-timer">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <Clock className={`w-4 h-4 ${getTimerColor()}`} />
+          <span className={`text-sm font-medium ${getTimerColor()}`}>
+            残り時間
+          </span>
+        </div>
+        <span className={`font-mono font-bold ${getTimerColor()}`} data-testid="timer-display">
+          {minutes.toString().padStart(2, "0")}:{seconds.toString().padStart(2, "0")}
+        </span>
+      </div>
+      
+      <div className="w-full bg-gray-200 rounded-full h-2">
+        <div 
+          className={`h-2 rounded-full transition-all duration-300 ${getProgressBarColor()}`}
+          style={{ width: `${getProgressPercentage()}%` }}
+        ></div>
+      </div>
+      
+      <div className="flex justify-between text-xs text-slate-500">
+        <span>経過時間</span>
+        <span>{Math.round(getProgressPercentage())}%</span>
+      </div>
     </div>
   )
 }

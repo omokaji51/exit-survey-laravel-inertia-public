@@ -24,6 +24,14 @@ Route::get('/', function () {
 
 Route::get('/login', function () {
     return Inertia::render('Auth/Login');
+})->name('login');
+
+Route::get('/test-login', function () {
+    return Inertia::render('Auth/Login');
+});
+
+Route::get('/test', function () {
+    return Inertia::render('Test');
 });
 
 Route::post('/login', [SurveyController::class, 'login']);

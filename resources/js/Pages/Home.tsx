@@ -2,7 +2,7 @@ import React from 'react'
 import { Head, Link, usePage } from '@inertiajs/react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
-import { Clock } from "lucide-react"
+import { Clock, ClipboardList, User, LogOut } from "lucide-react"
 
 interface Survey {
   id: number
@@ -39,7 +39,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <i className="fas fa-clipboard-list text-white text-sm"></i>
+                  <ClipboardList className="w-4 h-4 text-white" />
                 </div>
                 <h1 className="text-xl font-semibold text-slate-800" data-testid="title-header">
                   退職者アンケート
@@ -54,7 +54,7 @@ export default function Home() {
                 </Link>
                 <div className="flex items-center space-x-2">
                   <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
-                    <span className="text-slate-600 text-xs font-medium">K</span>
+                    <User className="w-4 h-4 text-slate-600" />
                   </div>
                   <span className="text-sm text-slate-600" data-testid="text-username">
                     {user?.firstName || user?.email || "ユーザー"}
@@ -66,6 +66,7 @@ export default function Home() {
                   onClick={handleLogout}
                   data-testid="button-logout"
                 >
+                  <LogOut className="w-4 h-4 mr-2" />
                   ログアウト
                 </Button>
               </div>
@@ -125,7 +126,9 @@ export default function Home() {
 
           <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
             <div className="flex items-center space-x-2 mb-2">
-              <i className="fas fa-info-circle text-blue-600"></i>
+              <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
+                <span className="text-white text-xs font-bold">i</span>
+              </div>
               <h3 className="font-semibold text-blue-800">ご注意</h3>
             </div>
             <ul className="text-sm text-blue-700 space-y-1">

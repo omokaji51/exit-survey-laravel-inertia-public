@@ -89,7 +89,9 @@ export default function Login() {
 
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
               <div className="flex items-center space-x-2 mb-2">
-                <i className="fas fa-info-circle text-blue-600"></i>
+                <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">i</span>
+                </div>
                 <h3 className="font-semibold text-blue-800">ご注意</h3>
               </div>
               <ul className="text-sm text-blue-700 space-y-1">

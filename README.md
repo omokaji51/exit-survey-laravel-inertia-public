@@ -47,8 +47,8 @@
 
 ```bash
 # リポジトリクローン
-git clone <repository-url>
-cd devin-exit-survey
+git clone git@github.com:uni51/exit-survey-laravel-inertia.git
+cd exit-survey-laravel-inertia
 
 # Sail起動
 ./vendor/bin/sail up -d

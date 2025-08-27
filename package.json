@@ -1,4 +1,5 @@
 {
+    "name": "exit-survey-laravel-inertia",
     "private": true,
     "type": "module",
     "scripts": {

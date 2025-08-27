@@ -12,7 +12,6 @@ class ExitSurveySeeder extends Seeder
     public function run()
     {
         $survey = Survey::create([
-            'id' => Str::uuid(),
             'title' => '退職者アンケート',
             'description' => '退職に関する貴重なご意見をお聞かせください。',
             'time_limit' => 30,
@@ -74,7 +73,6 @@ class ExitSurveySeeder extends Seeder
 
         foreach ($questions as $questionData) {
             Question::create([
-                'id' => Str::uuid(),
                 'survey_id' => $survey->id,
                 'title' => $questionData['text'],
                 'type' => $questionData['type'],

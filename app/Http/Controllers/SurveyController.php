@@ -119,7 +119,7 @@ class SurveyController extends Controller
         }
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         $user = Auth::user();
         
@@ -128,6 +128,9 @@ class SurveyController extends Controller
         }
         
         Auth::logout();
+        
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         
         return redirect('/');
     }

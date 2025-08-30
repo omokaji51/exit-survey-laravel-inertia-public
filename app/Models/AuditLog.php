@@ -70,15 +70,39 @@ class AuditLog extends Model
     }
 
     /**
-     * Remove sensitive fields from data array
+     * Remove sensitive fields from data array recursively
      */
-    private static function sanitizeData(array $data, array $sensitiveFields): array
+    private static function sanitizeData($data, array $sensitiveFields): array
     {
-        foreach ($sensitiveFields as $field) {
-            unset($data[$field]);
+        if (!is_array($data)) {
+            return $data;
         }
         
-        return $data;
+        $sanitized = [];
+        $sensitivePattern = '/password|token|secret|authorization|cookie|session|credit_card|ssn|bank_account/i';
+        
+        foreach ($data as $key => $value) {
+            // Check if key is in explicit sensitive fields list
+            if (in_array($key, $sensitiveFields, true)) {
+                $sanitized[$key] = '[REDACTED]';
+                continue;
+            }
+            
+            // Check if key matches sensitive pattern
+            if (preg_match($sensitivePattern, $key)) {
+                $sanitized[$key] = '[REDACTED]';
+                continue;
+            }
+            
+            // Recursively sanitize nested arrays
+            if (is_array($value)) {
+                $sanitized[$key] = self::sanitizeData($value, $sensitiveFields);
+            } else {
+                $sanitized[$key] = $value;
+            }
+        }
+        
+        return $sanitized;
     }
 
     /**

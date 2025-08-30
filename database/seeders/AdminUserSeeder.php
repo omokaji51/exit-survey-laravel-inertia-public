@@ -17,20 +17,20 @@ class AdminUserSeeder extends Seeder
         // Get admin password from environment variable
         $adminPassword = env('ADMIN_PASSWORD');
         
-        // In production, require ADMIN_PASSWORD to be set
-        if (app()->environment('production') && !$adminPassword) {
+        // local/testing 以外では ADMIN_PASSWORD を必須に
+        if (!app()->environment(['local', 'testing']) && !$adminPassword) {
             if ($this->command) {
-                $this->command->error('ADMIN_PASSWORD environment variable is required in production!');
+                $this->command->error('ADMIN_PASSWORD environment variable is required in non-local environments!');
             }
             throw new \RuntimeException('ADMIN_PASSWORD environment variable is not set');
         }
         
-        // Use environment password, or default only in non-production
+        // local/testing でのみデフォルトパスワードを許可
         if (!$adminPassword) {
-            if (app()->environment('local', 'development', 'testing')) {
+            if (app()->environment(['local', 'testing'])) {
                 $adminPassword = 'admin123456';
                 if ($this->command) {
-                    $this->command->warn('Using default admin password for development environment.');
+                    $this->command->warn('Using default admin password for local/testing environment.');
                 }
             } else {
                 if ($this->command) {
@@ -53,8 +53,8 @@ class AdminUserSeeder extends Seeder
         if ($this->command) {
             $this->command->info('Admin user created: admin@example.com');
             
-            // Only show password info in non-production environments
-            if (app()->environment('local', 'development', 'testing')) {
+            // Only show password info in local/testing environments
+            if (app()->environment(['local', 'testing'])) {
                 $this->command->comment('Note: Admin password has been set. Please ensure ADMIN_PASSWORD is configured in production.');
             }
         }

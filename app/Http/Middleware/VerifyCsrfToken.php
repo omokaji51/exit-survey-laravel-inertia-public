@@ -24,7 +24,7 @@ class VerifyCsrfToken extends Middleware
     protected function inExceptArray($request)
     {
         // テスト環境でX-Testingヘッダーがある場合はCSRFチェックをスキップ
-        if ($request->header('X-Testing') === 'true') {
+        if (app()->environment('testing') && $request->header('X-Testing') === 'true') {
             return true;
         }
         

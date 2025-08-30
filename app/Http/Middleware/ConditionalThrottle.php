@@ -21,8 +21,12 @@ class ConditionalThrottle extends ThrottleRequests
     public function handle($request, Closure $next, $maxAttempts = 60, $decayMinutes = 1, $prefix = '')
     {
         // テスト環境でレート制限が無効化されている場合はスキップ
-        if ((app()->environment('testing') && env('RATE_LIMIT_ENABLED', true) === false) || 
-            $request->header('X-Testing') === 'true') {
+        if (app()->environment('testing') && env('RATE_LIMIT_ENABLED', true) === false) {
+            return $next($request);
+        }
+        
+        // X-Testing ヘッダーは local/testing 環境でのみ有効
+        if ($request->header('X-Testing') === 'true' && app()->environment(['local', 'testing'])) {
             return $next($request);
         }
 

@@ -53,7 +53,16 @@ class ResponseController extends Controller
 
         $validated = $request->validate([
             'answers' => 'array',
-            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.question_id' => [
+                'required',
+                'exists:questions,id',
+                function ($attribute, $value, $fail) use ($survey) {
+                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
+                    if (!$questionBelongsToSurvey) {
+                        $fail('The selected question does not belong to this survey.');
+                    }
+                },
+            ],
             'answers.*.value' => 'nullable|max:65535',
             'time_spent' => 'nullable|integer|min:0',
         ]);
@@ -88,7 +97,16 @@ class ResponseController extends Controller
         
         $validated = $request->validate([
             'answers' => 'required|array',
-            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.question_id' => [
+                'required',
+                'exists:questions,id',
+                function ($attribute, $value, $fail) use ($survey) {
+                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
+                    if (!$questionBelongsToSurvey) {
+                        $fail('The selected question does not belong to this survey.');
+                    }
+                },
+            ],
             'answers.*.value' => 'nullable|max:65535',
             'time_spent' => 'required|integer|min:0',
         ]);

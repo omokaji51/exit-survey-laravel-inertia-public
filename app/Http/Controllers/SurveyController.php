@@ -108,6 +108,7 @@ class SurveyController extends Controller
 
             // Login after transaction commits successfully
             Auth::login($user);
+            $request->session()->regenerate();
             
             return redirect('/home');
             
@@ -121,11 +122,12 @@ class SurveyController extends Controller
     public function logout()
     {
         $user = Auth::user();
-        Auth::logout();
         
         if ($user) {
             AuditLog::log('user.logout', $user);
         }
+        
+        Auth::logout();
         
         return redirect('/');
     }

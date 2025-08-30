@@ -59,10 +59,12 @@ class AdminController extends Controller
     {
         $oldValues = $response->toArray();
         
-        $response->answers()->delete();
-        $response->delete();
-        
-        AuditLog::log('response.deleted', $response, $oldValues, null);
+        \DB::transaction(function () use ($response, $oldValues) {
+            $response->answers()->delete();
+            $response->delete();
+            
+            AuditLog::log('response.deleted', $response, $oldValues, null);
+        });
         
         return redirect()->back()->with('success', 'レスポンスが削除されました。');
     }

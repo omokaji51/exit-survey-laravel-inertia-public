@@ -40,7 +40,7 @@ class AdminUserSeeder extends Seeder
             }
         }
         
-        User::updateOrCreate(
+        $user = User::firstOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'first_name' => 'システム',
@@ -49,9 +49,21 @@ class AdminUserSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
+        
+        // Update password only if explicitly requested via environment variable
+        if (!$user->wasRecentlyCreated && env('FORCE_ADMIN_PASSWORD_RESET', false)) {
+            $user->update(['password' => Hash::make($adminPassword)]);
+            if ($this->command) {
+                $this->command->warn('Admin password has been reset.');
+            }
+        }
 
         if ($this->command) {
-            $this->command->info('Admin user created: admin@example.com');
+            if ($user->wasRecentlyCreated) {
+                $this->command->info('Admin user created: admin@example.com');
+            } else {
+                $this->command->info('Admin user already exists: admin@example.com');
+            }
             
             // Only show password info in local/testing environments
             if (app()->environment(['local', 'testing'])) {

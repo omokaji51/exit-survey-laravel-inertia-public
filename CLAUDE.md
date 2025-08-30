@@ -104,8 +104,9 @@ npm run typecheck
 ## テストアカウント
 
 ### 管理者
-- Email: `admin@example.com`
-- Password: `admin123456`（本番では要変更）
+- Email: `<ADMIN_EMAIL>` （環境設定で指定）
+- Password: `<ADMIN_PASSWORD>` （環境変数で設定）
+- 注意: 本番環境では AdminUserSeeder は無効化され、管理者は手動で作成する必要があります
 
 ### 一般ユーザー
 - `/register` から新規作成（パスワード8文字以上必須）

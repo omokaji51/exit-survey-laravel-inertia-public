@@ -7,6 +7,7 @@ use App\Models\Response;
 use App\Models\Answer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ResponseController extends Controller
@@ -51,11 +52,34 @@ class ResponseController extends Controller
             ->where('survey_id', $survey->id)
             ->firstOrFail();
 
-        foreach ($request->input('answers', []) as $answerData) {
+        if ($response->is_completed) {
+            return response()->json(['error' => 'Response already completed'], 409);
+        }
+
+        $validated = $request->validate([
+            'answers' => 'array',
+            'answers.*.question_id' => [
+                'required',
+                'exists:questions,id',
+                function ($attribute, $value, $fail) use ($survey) {
+                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
+                    if (!$questionBelongsToSurvey) {
+                        $fail('The selected question does not belong to this survey.');
+                    }
+                },
+            ],
+            'answers.*.value' => 'nullable|max:65535',
+            'time_spent' => 'nullable|integer|min:0',
+        ]);
+
+        foreach ($validated['answers'] ?? [] as $answerData) {
             // Convert array values to JSON string for checkbox questions
-            $value = is_array($answerData['value']) 
-                ? json_encode($answerData['value']) 
-                : $answerData['value'];
+            $raw = $answerData['value'] ?? null;
+            $value = is_array($raw) ? json_encode($raw) : $raw;
+            
+            if (is_string($value) && strlen($value) > 65535) {
+                return response()->json(['error' => 'Answer value too large'], 422);
+            }
                 
             Answer::updateOrCreate(
                 [
@@ -68,8 +92,8 @@ class ResponseController extends Controller
             );
         }
 
-        if ($request->has('time_spent')) {
-            $response->update(['time_spent' => $request->input('time_spent')]);
+        if (isset($validated['time_spent'])) {
+            $response->update(['time_spent' => $validated['time_spent']]);
         }
 
         return response()->json(['success' => true]);
@@ -79,42 +103,66 @@ class ResponseController extends Controller
     {
         $user = Auth::user();
         
+        $validated = $request->validate([
+            'answers' => 'required|array',
+            'answers.*.question_id' => [
+                'required',
+                'exists:questions,id',
+                function ($attribute, $value, $fail) use ($survey) {
+                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
+                    if (!$questionBelongsToSurvey) {
+                        $fail('The selected question does not belong to this survey.');
+                    }
+                },
+            ],
+            'answers.*.value' => 'nullable|max:65535',
+            'time_spent' => 'required|integer|min:0',
+        ]);
+        
         \Log::info('Survey complete requested', [
             'user_id' => $user->id, 
             'survey_id' => $survey->id,
-            'answers_count' => count($request->input('answers', [])),
-            'answers' => $request->input('answers', []),
+            'answers_count' => count($validated['answers']),
         ]);
         
         $response = Response::where('user_id', $user->id)
             ->where('survey_id', $survey->id)
             ->firstOrFail();
 
-        foreach ($request->input('answers', []) as $answerData) {
-            \Log::info('Creating answer', $answerData);
-            
-            // Convert array values to JSON string for checkbox questions
-            $value = is_array($answerData['value']) 
-                ? json_encode($answerData['value']) 
-                : $answerData['value'];
-                
-            $answer = Answer::updateOrCreate(
-                [
-                    'response_id' => $response->id,
-                    'question_id' => $answerData['question_id'],
-                ],
-                [
-                    'value' => $value,
-                ]
-            );
-            \Log::info('Answer created/updated', ['answer_id' => $answer->id, 'value_type' => gettype($value)]);
+        if ($response->is_completed) {
+            return response()->json(['error' => 'Response already completed'], 409);
         }
 
-        $response->update([
-            'completed_at' => now(),
-            'is_completed' => true,
-            'time_spent' => $request->input('time_spent', 0),
-        ]);
+        DB::transaction(function () use ($validated, $response) {
+            foreach ($validated['answers'] as $answerData) {
+                \Log::info('Creating answer', ['question_id' => $answerData['question_id']]);
+                
+                // Convert array values to JSON string for checkbox questions
+                $raw = $answerData['value'] ?? null;
+                $value = is_array($raw) ? json_encode($raw) : $raw;
+                
+                if (is_string($value) && strlen($value) > 65535) {
+                    abort(422, 'Answer value too large');
+                }
+                    
+                $answer = Answer::updateOrCreate(
+                    [
+                        'response_id' => $response->id,
+                        'question_id' => $answerData['question_id'],
+                    ],
+                    [
+                        'value' => $value,
+                    ]
+                );
+                \Log::info('Answer created/updated', ['answer_id' => $answer->id]);
+            }
+
+            $response->update([
+                'completed_at' => now(),
+                'is_completed' => true,
+                'time_spent' => $validated['time_spent'],
+            ]);
+        });
         
         \Log::info('Response completed', ['response_id' => $response->id]);
 

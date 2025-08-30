@@ -26,6 +26,10 @@ Route::get('/login', function () {
     return Inertia::render('Auth/Login');
 })->name('login');
 
+Route::get('/register', function () {
+    return Inertia::render('Auth/Register');
+})->name('register');
+
 Route::get('/test-login', function () {
     return Inertia::render('Auth/Login');
 });
@@ -34,7 +38,16 @@ Route::get('/test', function () {
     return Inertia::render('Test');
 });
 
-Route::post('/login', [SurveyController::class, 'login']);
+// テスト環境用のルート
+if (app()->environment('testing') || app()->environment('local')) {
+    Route::withoutMiddleware(['throttle', \App\Http\Middleware\VerifyCsrfToken::class])->group(function () {
+        Route::post('/test/login', [SurveyController::class, 'login']);
+        Route::post('/test/register', [SurveyController::class, 'register']);
+    });
+}
+
+Route::post('/login', [SurveyController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/register', [SurveyController::class, 'register'])->middleware('throttle:3,1');
 Route::post('/logout', [SurveyController::class, 'logout']);
 
 Route::middleware(['auth'])->group(function () {
@@ -44,14 +57,16 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/survey/{survey}/start', [ResponseController::class, 'start']);
     Route::post('/survey/{survey}/save', [ResponseController::class, 'save']);
     Route::post('/survey/{survey}/complete', [ResponseController::class, 'complete']);
-    
+});
+
+Route::middleware(['auth', 'admin', 'throttle:60,1'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index']);
     Route::get('/admin/responses', [AdminController::class, 'responses']);
     Route::get('/admin/responses/{response}', [AdminController::class, 'showResponse']);
-    Route::delete('/admin/responses/{response}', [AdminController::class, 'deleteResponse']);
+    Route::delete('/admin/responses/{response}', [AdminController::class, 'deleteResponse'])->middleware('throttle:10,1');
     
     Route::get('/settings', [AdminController::class, 'settings']);
-    Route::post('/settings', [AdminController::class, 'updateSettings']);
+    Route::post('/settings', [AdminController::class, 'updateSettings'])->middleware('throttle:10,1');
 });
 
 Route::middleware(['auth'])->prefix('api')->group(function () {

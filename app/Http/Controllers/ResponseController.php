@@ -51,7 +51,14 @@ class ResponseController extends Controller
             ->where('survey_id', $survey->id)
             ->firstOrFail();
 
-        foreach ($request->input('answers', []) as $answerData) {
+        $validated = $request->validate([
+            'answers' => 'array',
+            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.value' => 'nullable|max:65535',
+            'time_spent' => 'nullable|integer|min:0',
+        ]);
+
+        foreach ($validated['answers'] ?? [] as $answerData) {
             // Convert array values to JSON string for checkbox questions
             $value = is_array($answerData['value']) 
                 ? json_encode($answerData['value']) 
@@ -68,8 +75,8 @@ class ResponseController extends Controller
             );
         }
 
-        if ($request->has('time_spent')) {
-            $response->update(['time_spent' => $request->input('time_spent')]);
+        if (isset($validated['time_spent'])) {
+            $response->update(['time_spent' => $validated['time_spent']]);
         }
 
         return response()->json(['success' => true]);
@@ -79,19 +86,25 @@ class ResponseController extends Controller
     {
         $user = Auth::user();
         
+        $validated = $request->validate([
+            'answers' => 'required|array',
+            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.value' => 'nullable|max:65535',
+            'time_spent' => 'required|integer|min:0',
+        ]);
+        
         \Log::info('Survey complete requested', [
             'user_id' => $user->id, 
             'survey_id' => $survey->id,
-            'answers_count' => count($request->input('answers', [])),
-            'answers' => $request->input('answers', []),
+            'answers_count' => count($validated['answers']),
         ]);
         
         $response = Response::where('user_id', $user->id)
             ->where('survey_id', $survey->id)
             ->firstOrFail();
 
-        foreach ($request->input('answers', []) as $answerData) {
-            \Log::info('Creating answer', $answerData);
+        foreach ($validated['answers'] as $answerData) {
+            \Log::info('Creating answer', ['question_id' => $answerData['question_id']]);
             
             // Convert array values to JSON string for checkbox questions
             $value = is_array($answerData['value']) 
@@ -107,13 +120,13 @@ class ResponseController extends Controller
                     'value' => $value,
                 ]
             );
-            \Log::info('Answer created/updated', ['answer_id' => $answer->id, 'value_type' => gettype($value)]);
+            \Log::info('Answer created/updated', ['answer_id' => $answer->id]);
         }
 
         $response->update([
             'completed_at' => now(),
             'is_completed' => true,
-            'time_spent' => $request->input('time_spent', 0),
+            'time_spent' => $validated['time_spent'],
         ]);
         
         \Log::info('Response completed', ['response_id' => $response->id]);

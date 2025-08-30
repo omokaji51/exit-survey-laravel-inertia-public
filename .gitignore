@@ -20,3 +20,16 @@ yarn-error.log
 exitsurvey
 cookies.txt
 .claude/settings.local.json
+
+# Test related files
+.env.testing
+.env.example.bak
+playwright-report/
+test-results/
+tests/e2e/screenshots/
+playwright.config.ts
+run-e2e-tests.sh
+*.png
+
+# Temporary files
+claudedocs/

@@ -6,7 +6,10 @@ use App\Models\Survey;
 use App\Models\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use App\Models\AuditLog;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
 
 class SurveyController extends Controller
 {
@@ -55,24 +58,75 @@ class SurveyController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
+            'password' => 'required|min:8',
         ]);
 
-        $user = \App\Models\User::firstOrCreate(
-            ['email' => $credentials['email']],
-            [
-                'first_name' => $request->input('first_name', ''),
-                'last_name' => $request->input('last_name', ''),
-            ]
-        );
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+            AuditLog::log('user.login', Auth::user());
+            return redirect()->intended('/home');
+        }
 
-        Auth::login($user);
+        return back()->withErrors([
+            'email' => 'メールアドレスまたはパスワードが正しくありません。',
+        ])->onlyInput('email');
+    }
 
-        return redirect('/home');
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:8|confirmed',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+        ]);
+
+        try {
+            $user = DB::transaction(function () use ($validated) {
+                $user = \App\Models\User::create([
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'role' => 'user',
+                ]);
+
+                // Sanitize user data before logging - exclude sensitive fields
+                $sanitizedUserData = [
+                    'id' => $user->id,
+                    'email' => $user->email,
+                    'first_name' => $user->first_name,
+                    'last_name' => $user->last_name,
+                    'role' => $user->role,
+                    'created_at' => $user->created_at,
+                ];
+                
+                AuditLog::log('user.registered', $user, null, $sanitizedUserData);
+                
+                return $user;
+            });
+
+            // Login after transaction commits successfully
+            Auth::login($user);
+            
+            return redirect('/home');
+            
+        } catch (\Exception $e) {
+            return back()->withErrors([
+                'email' => 'アカウントの作成中にエラーが発生しました。もう一度お試しください。',
+            ])->onlyInput('email', 'first_name', 'last_name');
+        }
     }
 
     public function logout()
     {
+        $user = Auth::user();
         Auth::logout();
+        
+        if ($user) {
+            AuditLog::log('user.logout', $user);
+        }
+        
         return redirect('/');
     }
 }

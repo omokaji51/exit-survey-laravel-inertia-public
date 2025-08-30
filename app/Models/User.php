@@ -15,6 +15,8 @@ class User extends Authenticatable
         'email',
         'first_name',
         'last_name',
+        'password',
+        'role',
     ];
 
     protected $hidden = [
@@ -30,5 +32,10 @@ class User extends Authenticatable
     public function responses()
     {
         return $this->hasMany(Response::class);
+    }
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
     }
 }

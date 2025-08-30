@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Survey;
 use App\Models\Response;
 use App\Models\AdminSetting;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -56,8 +57,13 @@ class AdminController extends Controller
 
     public function deleteResponse(Response $response)
     {
+        $oldValues = $response->toArray();
+        
+        $response->answers()->delete();
         $response->delete();
-
+        
+        AuditLog::log('response.deleted', $response, $oldValues, null);
+        
         return redirect()->back()->with('success', 'レスポンスが削除されました。');
     }
 
@@ -79,10 +85,14 @@ class AdminController extends Controller
         ]);
 
         $settings = AdminSetting::first();
+        
         if ($settings) {
+            $oldValues = $settings->toArray();
             $settings->update($validated);
+            AuditLog::log('settings.updated', $settings, $oldValues, $validated);
         } else {
-            AdminSetting::create($validated);
+            $settings = AdminSetting::create($validated);
+            AuditLog::log('settings.created', $settings, null, $validated);
         }
 
         return redirect()->back()->with('success', '設定が保存されました。');

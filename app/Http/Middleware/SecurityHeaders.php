@@ -35,12 +35,18 @@ class SecurityHeaders
             $parsedUrl = parse_url($appUrl);
             $appHost = $parsedUrl['host'] ?? 'localhost';
             
+            // Note: React requires 'unsafe-inline' and 'unsafe-eval' for now
+            // Future improvement: implement nonce-based CSP
             $csp = "default-src 'self'; " .
                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; " .
                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://cdnjs.cloudflare.com; " .
                    "font-src 'self' https://fonts.bunny.net data:; " .
                    "img-src 'self' data: https:; " .
-                   "connect-src 'self' https://{$appHost} wss://{$appHost};";
+                   "connect-src 'self' https://{$appHost} wss://{$appHost}; " .
+                   "object-src 'none'; " .
+                   "base-uri 'self'; " .
+                   "form-action 'self'; " .
+                   "frame-ancestors 'none';";
             
             $response->headers->set('Content-Security-Policy', $csp);
         }

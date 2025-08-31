@@ -38,9 +38,9 @@ Route::get('/test', function () {
     return Inertia::render('Test');
 });
 
-// テスト環境用のルート
-if (app()->environment('testing') || app()->environment('local')) {
-    Route::withoutMiddleware(['throttle', \App\Http\Middleware\VerifyCsrfToken::class])->group(function () {
+// テスト環境用のルート（より安全な実装）
+if (app()->environment('testing')) {
+    Route::withoutMiddleware(['throttle'])->group(function () {
         Route::post('/test/login', [SurveyController::class, 'login']);
         Route::post('/test/register', [SurveyController::class, 'register']);
     });
@@ -59,14 +59,20 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/survey/{survey}/complete', [ResponseController::class, 'complete']);
 });
 
-Route::middleware(['auth', 'admin', 'throttle:60,1'])->group(function () {
-    Route::get('/admin', [AdminController::class, 'index']);
-    Route::get('/admin/responses', [AdminController::class, 'responses']);
-    Route::get('/admin/responses/{response}', [AdminController::class, 'showResponse']);
-    Route::delete('/admin/responses/{response}', [AdminController::class, 'deleteResponse'])->middleware('throttle:10,1');
+Route::middleware(['auth', 'admin'])->group(function () {
+    // 読み取り操作: 30リクエスト/分
+    Route::middleware(['throttle:30,1'])->group(function () {
+        Route::get('/admin', [AdminController::class, 'index']);
+        Route::get('/admin/responses', [AdminController::class, 'responses']);
+        Route::get('/admin/responses/{response}', [AdminController::class, 'showResponse']);
+        Route::get('/settings', [AdminController::class, 'settings']);
+    });
     
-    Route::get('/settings', [AdminController::class, 'settings']);
-    Route::post('/settings', [AdminController::class, 'updateSettings'])->middleware('throttle:10,1');
+    // 書き込み操作: より厳格な制限（5リクエスト/分）
+    Route::middleware(['throttle:5,1'])->group(function () {
+        Route::delete('/admin/responses/{response}', [AdminController::class, 'deleteResponse']);
+        Route::post('/settings', [AdminController::class, 'updateSettings']);
+    });
 });
 
 Route::middleware(['auth'])->prefix('api')->group(function () {

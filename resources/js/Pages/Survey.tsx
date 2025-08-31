@@ -98,7 +98,9 @@ export default function Survey() {
   }, [])
 
   const startSurvey = async () => {
-    console.log('startSurvey called')
+    if (process.env.NODE_ENV === 'development') {
+      console.log('startSurvey called')
+    }
     
     try {
       const response = await fetch(`/survey/${survey.id}/start`, {
@@ -112,31 +114,39 @@ export default function Survey() {
         credentials: 'same-origin'
       })
       
-      console.log('Start survey response status:', response.status)
-      
       if (!response.ok) {
-        const errorText = await response.text()
-        console.error('Start survey failed:', response.status, errorText)
-        alert(`アンケート開始エラー: ${response.status}`)
+        let errorMessage = 'アンケートを開始できませんでした'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.message || errorMessage
+        } catch {
+          // JSON解析エラーの場合はデフォルトメッセージを使用
+        }
+        
+        if (response.status === 419) {
+          errorMessage = 'セッションがタイムアウトしました。ページを更新してください。'
+        }
+        
+        alert(errorMessage)
         return
       }
       
       const data = await response.json()
-      console.log('Survey started successfully:', data)
       setResponseId(data.id)
       setStartTime(() => {
         const date = new Date(data.started_at)
         return isNaN(date.getTime()) ? new Date() : date
       })
     } catch (error: any) {
-      console.error('Failed to start survey:', error)
-      alert(`アンケート開始エラー: ${error?.message || 'Unknown error'}`)
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to start survey:', error)
+      }
+      alert('ネットワークエラーが発生しました。接続を確認してください。')
     }
   }
 
   const saveAnswers = async () => {
     if (!responseId) return
-    
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
@@ -144,7 +154,7 @@ export default function Survey() {
         value
       }))
       
-      await fetch(`/survey/${survey.id}/save`, {
+      const response = await fetch(`/survey/${survey.id}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -158,17 +168,21 @@ export default function Survey() {
           time_spent: timeSpent
         })
       })
+      
+      if (!response.ok && response.status !== 422) {
+        // 422はバリデーションエラーなので、自動保存では無視
+        throw new Error(`Save failed with status: ${response.status}`)
+      }
     } catch (error) {
-      console.error('Failed to save answers:', error)
-    } finally {
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to save answers:', error)
+      }
+      // 自動保存のエラーはユーザーに通知しない（UXを妨げないため）
     }
   }
 
   const completeSurvey = async () => {
-    console.log('completeSurvey called', { responseId, answersCount: Object.keys(answers).length })
-    
     if (!responseId) {
-      console.error('No responseId available')
       alert('エラー: アンケートが開始されていません')
       return
     }
@@ -180,8 +194,6 @@ export default function Survey() {
         question_id: parseInt(questionId),
         value
       }))
-      
-      console.log('Sending completion request', { answersArray, time_spent: timeSpent })
       
       const response = await fetch(`/survey/${survey.id}/complete`, {
         method: 'POST',
@@ -198,17 +210,26 @@ export default function Survey() {
         })
       })
       
-      console.log('Response status:', response.status)
-      
       if (!response.ok) {
-        const errorText = await response.text()
-        console.error('API Error:', response.status, errorText)
-        alert(`エラーが発生しました: ${response.status} - ${errorText.substring(0, 100)}`)
+        let errorMessage = 'アンケートを完了できませんでした'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.message || errorMessage
+          
+          if (response.status === 422 && errorData.errors) {
+            // バリデーションエラーの詳細を表示
+            const validationErrors = Object.values(errorData.errors).flat().join('\n')
+            errorMessage = `入力内容に問題があります:\n${validationErrors}`
+          }
+        } catch {
+          // JSON解析エラーの場合はデフォルトメッセージを使用
+        }
+        
+        alert(errorMessage)
         return
       }
       
       const result = await response.json()
-      console.log('Completion successful:', result)
       
       setIsCompletionModalOpen(true)
       
@@ -216,8 +237,10 @@ export default function Survey() {
         clearInterval(autoSaveInterval)
       }
     } catch (error: any) {
-      console.error('Failed to complete survey:', error)
-      alert(`エラーが発生しました: ${error?.message || 'Unknown error'}`)
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Failed to complete survey:', error)
+      }
+      alert('ネットワークエラーが発生しました。接続を確認してください。')
     } finally {
       setIsSubmitting(false)
     }

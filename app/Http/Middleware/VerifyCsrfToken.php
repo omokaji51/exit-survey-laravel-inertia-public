@@ -23,9 +23,10 @@ class VerifyCsrfToken extends Middleware
      */
     protected function inExceptArray($request)
     {
-        // テスト環境でのみ、特定のIPアドレスからのX-Testingヘッダーを許可
+        // テスト環境でのみ、より安全なトークンベースの検証
         if (app()->environment('testing') && 
-            $request->header('X-Testing') === 'true' &&
+            config('app.testing_token') !== null &&
+            $request->header('X-Testing-Token') === config('app.testing_token') &&
             in_array($request->ip(), ['127.0.0.1', '::1'])) {
             return true;
         }

@@ -106,7 +106,10 @@ export default function Survey() {
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-        }
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json',
+        },
+        credentials: 'same-origin'
       })
       
       console.log('Start survey response status:', response.status)
@@ -146,7 +149,10 @@ export default function Survey() {
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json',
         },
+        credentials: 'same-origin',
         body: JSON.stringify({
           answers: answersArray,
           time_spent: timeSpent
@@ -182,7 +188,10 @@ export default function Survey() {
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json',
         },
+        credentials: 'same-origin',
         body: JSON.stringify({
           answers: answersArray,
           time_spent: timeSpent

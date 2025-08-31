@@ -23,8 +23,10 @@ class VerifyCsrfToken extends Middleware
      */
     protected function inExceptArray($request)
     {
-        // テスト環境でX-Testingヘッダーがある場合はCSRFチェックをスキップ
-        if (app()->environment('testing') && $request->header('X-Testing') === 'true') {
+        // テスト環境でのみ、特定のIPアドレスからのX-Testingヘッダーを許可
+        if (app()->environment('testing') && 
+            $request->header('X-Testing') === 'true' &&
+            in_array($request->ip(), ['127.0.0.1', '::1'])) {
             return true;
         }
         

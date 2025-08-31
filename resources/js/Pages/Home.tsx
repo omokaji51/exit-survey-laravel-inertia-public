@@ -1,5 +1,5 @@
 import React from 'react'
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Head, Link, usePage, router } from '@inertiajs/react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
 import { Clock, ClipboardList, User, LogOut } from "lucide-react"
@@ -26,7 +26,7 @@ export default function Home() {
   const { user, surveys } = usePage().props as HomeProps
 
   const handleLogout = () => {
-    window.location.href = "/logout"
+    router.post('/logout')
   }
 
   return (

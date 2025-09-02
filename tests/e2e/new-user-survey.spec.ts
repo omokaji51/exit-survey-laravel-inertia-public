@@ -10,7 +10,7 @@ test.describe('New User Survey Test', () => {
     console.log('Testing with new user:', newUserEmail);
     
     // 1. 新規ユーザー登録
-    await page.goto('http://localhost/register');
+    await page.goto('http://localhost:8080/register');
     await page.waitForLoadState('networkidle');
     
     // 登録フォームに入力（data-testid属性を使用）
@@ -81,7 +81,7 @@ test.describe('New User Survey Test', () => {
   
   test('CSRFトークンの検証', async ({ page }) => {
     // ログインページでCSRFトークンを確認
-    await page.goto('http://localhost/login');
+    await page.goto('http://localhost:8080/login');
     await page.waitForLoadState('networkidle');
     
     // metaタグからCSRFトークンを取得

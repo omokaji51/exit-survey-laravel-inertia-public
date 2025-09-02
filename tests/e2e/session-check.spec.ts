@@ -8,7 +8,7 @@ test.describe('Session and CSRF Token Test', () => {
     console.log('Testing with user:', testUserEmail);
     
     // 1. 新規ユーザー登録
-    await page.goto('http://localhost/register');
+    await page.goto('http://localhost:8080/register');
     await page.waitForLoadState('networkidle');
     
     // CSRFトークンを確認（登録前）

@@ -20,6 +20,8 @@ if (token) {
 
 // XSRFトークンの自動処理を有効化
 window.axios.defaults.withCredentials = true;
+window.axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
+window.axios.defaults.xsrfHeaderName = 'X-XSRF-TOKEN';
 
 /**
  * Echo exposes an expressive API for subscribing to channels and listening

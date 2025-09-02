@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Head, usePage } from '@inertiajs/react'
+import { Head, usePage, router } from '@inertiajs/react'
 import { Card, CardContent } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
 import { ProgressBar } from "@/Components/survey/ProgressBar"
@@ -64,6 +64,7 @@ export default function Survey() {
   const [isTimeWarningOpen, setIsTimeWarningOpen] = useState(false)
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isCompleted, setIsCompleted] = useState(existingResponse?.isCompleted || false)
   const [autoSaveInterval, setAutoSaveInterval] = useState<ReturnType<typeof setInterval> | null>(null)
 
   const sortedQuestions = [...survey.questions].sort((a, b) => a.order - b.order)
@@ -76,7 +77,7 @@ export default function Survey() {
   }, [responseId, existingResponse])
 
   useEffect(() => {
-    if (responseId) {
+    if (responseId && !isCompleted) {
       const interval = setInterval(() => {
         saveAnswers()
       }, 30000) // Auto-save every 30 seconds
@@ -87,7 +88,7 @@ export default function Survey() {
         if (interval) clearInterval(interval)
       }
     }
-  }, [responseId, answers])
+  }, [responseId, answers, isCompleted])
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -102,33 +103,26 @@ export default function Survey() {
       console.log('startSurvey called')
     }
     
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+    
     try {
       const response = await fetch(`/survey/${survey.id}/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest',
           'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': csrfToken || ''
         },
         credentials: 'same-origin'
       })
       
       if (!response.ok) {
-        let errorMessage = 'アンケートを開始できませんでした'
-        try {
-          const errorData = await response.json()
-          errorMessage = errorData.message || errorMessage
-        } catch {
-          // JSON解析エラーの場合はデフォルトメッセージを使用
-        }
-        
         if (response.status === 419) {
-          errorMessage = 'セッションがタイムアウトしました。ページを更新してください。'
+          alert('セッションがタイムアウトしました。ページを更新してください。')
+          return
         }
-        
-        alert(errorMessage)
-        return
+        throw new Error(`HTTP error! status: ${response.status}`)
       }
       
       const data = await response.json()
@@ -138,15 +132,21 @@ export default function Survey() {
         return isNaN(date.getTime()) ? new Date() : date
       })
     } catch (error: any) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to start survey:', error)
-      }
-      alert('ネットワークエラーが発生しました。接続を確認してください。')
+      console.error('Failed to start survey:', error)
+      alert('アンケートを開始できませんでした')
     }
   }
 
   const saveAnswers = async () => {
-    if (!responseId) return
+    if (!responseId || isCompleted) return
+    
+    console.log('Saving answers:', {
+      responseId,
+      answers,
+      timeSpent
+    })
+    
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
@@ -154,13 +154,21 @@ export default function Survey() {
         value
       }))
       
+      console.log('Sending to server:', {
+        url: `/survey/${survey.id}/save`,
+        data: {
+          answers: answersArray,
+          time_spent: timeSpent
+        }
+      })
+      
       const response = await fetch(`/survey/${survey.id}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest',
           'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': csrfToken || ''
         },
         credentials: 'same-origin',
         body: JSON.stringify({
@@ -169,14 +177,12 @@ export default function Survey() {
         })
       })
       
-      if (!response.ok && response.status !== 422) {
-        // 422はバリデーションエラーなので、自動保存では無視
-        throw new Error(`Save failed with status: ${response.status}`)
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Save response:', data)
       }
-    } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to save answers:', error)
-      }
+    } catch (error: any) {
+      console.error('Failed to save answers:', error)
       // 自動保存のエラーはユーザーに通知しない（UXを妨げないため）
     }
   }
@@ -187,7 +193,15 @@ export default function Survey() {
       return
     }
     
+    console.log('Completing survey:', {
+      responseId,
+      answers,
+      timeSpent
+    })
+    
     setIsSubmitting(true)
+    
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
     
     try {
       const answersArray = Object.entries(answers).map(([questionId, value]) => ({
@@ -195,13 +209,21 @@ export default function Survey() {
         value
       }))
       
+      console.log('Sending complete request:', {
+        url: `/survey/${survey.id}/complete`,
+        data: {
+          answers: answersArray,
+          time_spent: timeSpent
+        }
+      })
+      
       const response = await fetch(`/survey/${survey.id}/complete`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest',
           'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': csrfToken || ''
         },
         credentials: 'same-origin',
         body: JSON.stringify({
@@ -211,36 +233,29 @@ export default function Survey() {
       })
       
       if (!response.ok) {
-        let errorMessage = 'アンケートを完了できませんでした'
-        try {
+        if (response.status === 422) {
           const errorData = await response.json()
-          errorMessage = errorData.message || errorMessage
-          
-          if (response.status === 422 && errorData.errors) {
-            // バリデーションエラーの詳細を表示
+          if (errorData.errors) {
             const validationErrors = Object.values(errorData.errors).flat().join('\n')
-            errorMessage = `入力内容に問題があります:\n${validationErrors}`
+            alert(`入力内容に問題があります:\n${validationErrors}`)
+            return
           }
-        } catch {
-          // JSON解析エラーの場合はデフォルトメッセージを使用
         }
-        
-        alert(errorMessage)
-        return
+        throw new Error(`HTTP error! status: ${response.status}`)
       }
       
-      const result = await response.json()
+      const data = await response.json()
+      console.log('Complete response:', data)
       
+      setIsCompleted(true)
       setIsCompletionModalOpen(true)
       
       if (autoSaveInterval) {
         clearInterval(autoSaveInterval)
       }
     } catch (error: any) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('Failed to complete survey:', error)
-      }
-      alert('ネットワークエラーが発生しました。接続を確認してください。')
+      console.error('Failed to complete survey:', error)
+      alert('アンケートを完了できませんでした')
     } finally {
       setIsSubmitting(false)
     }

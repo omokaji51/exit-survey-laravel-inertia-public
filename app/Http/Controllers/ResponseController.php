@@ -48,6 +48,12 @@ class ResponseController extends Controller
     {
         $user = Auth::user();
         
+        \Log::info('Save request received', [
+            'user_id' => $user->id,
+            'survey_id' => $survey->id,
+            'request_data' => $request->all()
+        ]);
+        
         $response = Response::where('user_id', $user->id)
             ->where('survey_id', $survey->id)
             ->firstOrFail();
@@ -71,6 +77,8 @@ class ResponseController extends Controller
             'answers.*.value' => 'nullable|max:65535',
             'time_spent' => 'nullable|integer|min:0',
         ]);
+        
+        \Log::info('Validation passed', ['validated' => $validated]);
 
         foreach ($validated['answers'] ?? [] as $answerData) {
             // Convert array values to JSON string for checkbox questions
@@ -80,8 +88,14 @@ class ResponseController extends Controller
             if (is_string($value) && strlen($value) > 65535) {
                 return response()->json(['error' => 'Answer value too large'], 422);
             }
+            
+            \Log::info('Saving answer', [
+                'response_id' => $response->id,
+                'question_id' => $answerData['question_id'],
+                'value' => $value
+            ]);
                 
-            Answer::updateOrCreate(
+            $answer = Answer::updateOrCreate(
                 [
                     'response_id' => $response->id,
                     'question_id' => $answerData['question_id'],
@@ -90,6 +104,8 @@ class ResponseController extends Controller
                     'value' => $value,
                 ]
             );
+            
+            \Log::info('Answer saved', ['answer_id' => $answer->id]);
         }
 
         if (isset($validated['time_spent'])) {

@@ -2,7 +2,7 @@ import React from 'react'
 import { Head, Link, usePage, router } from '@inertiajs/react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
-import { Clock, ClipboardList, User, LogOut } from "lucide-react"
+import { Clock, ClipboardList, User, LogOut, CheckCircle } from "lucide-react"
 
 interface Survey {
   id: number
@@ -10,6 +10,8 @@ interface Survey {
   description?: string
   timeLimit: number
   isActive: boolean
+  isCompleted?: boolean
+  completedAt?: string | null
 }
 
 interface HomeProps {
@@ -105,11 +107,23 @@ export default function Home() {
                         {survey.description}
                       </p>
                     )}
-                    <Link href={`/survey/${survey.id}`}>
-                      <Button data-testid={`button-start-survey-${survey.id}`}>
-                        アンケートを開始
-                      </Button>
-                    </Link>
+                    {survey.isCompleted ? (
+                      <div className="flex items-center space-x-2 text-green-600">
+                        <CheckCircle className="w-5 h-5" />
+                        <span className="font-medium">回答済み</span>
+                        {survey.completedAt && (
+                          <span className="text-sm text-slate-500">
+                            ({new Date(survey.completedAt).toLocaleDateString('ja-JP')})
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <Link href={`/survey/${survey.id}`}>
+                        <Button data-testid={`button-start-survey-${survey.id}`}>
+                          アンケートを開始
+                        </Button>
+                      </Link>
+                    )}
                   </CardContent>
                 </Card>
               ))}

@@ -16,6 +16,16 @@ class ResponseController extends Controller
     {
         $user = Auth::user();
         
+        // デバッグ用ログ
+        \Log::info('Survey start request headers', [
+            'X-CSRF-TOKEN' => request()->header('X-CSRF-TOKEN'),
+            'X-XSRF-TOKEN' => request()->header('X-XSRF-TOKEN'),
+            'X-Requested-With' => request()->header('X-Requested-With'),
+            'Cookie' => request()->header('Cookie'),
+            'Session ID' => session()->getId(),
+            'Session Token' => session()->token(),
+        ]);
+        
         if (!$user) {
             \Log::error('Survey start failed: User not authenticated');
             return response()->json(['error' => 'User not authenticated'], 401);

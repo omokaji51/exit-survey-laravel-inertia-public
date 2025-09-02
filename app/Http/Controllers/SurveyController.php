@@ -29,9 +29,27 @@ class SurveyController extends Controller
             ->with('questions')
             ->get();
 
+        // 各アンケートの完了状態を確認
+        $surveysWithStatus = $surveys->map(function ($survey) use ($user) {
+            $response = Response::where('user_id', $user->id)
+                ->where('survey_id', $survey->id)
+                ->first();
+            
+            return [
+                'id' => $survey->id,
+                'title' => $survey->title,
+                'description' => $survey->description,
+                'time_limit' => $survey->time_limit,
+                'is_active' => $survey->is_active,
+                'questions' => $survey->questions,
+                'is_completed' => $response ? $response->is_completed : false,
+                'completed_at' => $response && $response->is_completed ? $response->completed_at : null,
+            ];
+        });
+
         return Inertia::render('Home', [
             'user' => $user,
-            'surveys' => $surveys
+            'surveys' => $surveysWithStatus
         ]);
     }
 

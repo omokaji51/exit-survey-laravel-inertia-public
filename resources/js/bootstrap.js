@@ -7,6 +7,9 @@
 import axios from 'axios';
 window.axios = axios;
 
+// ベースURLを設定（環境に応じて変更）
+window.axios.defaults.baseURL = window.location.origin;
+
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 // CSRFトークンの設定

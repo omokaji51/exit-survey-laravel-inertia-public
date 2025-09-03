@@ -1,60 +1,52 @@
 services:
-    exit-survey-app:
-        build:
-            context: ./vendor/laravel/sail/runtimes/8.4
-            dockerfile: Dockerfile
-            args:
-                WWWGROUP: '${WWWGROUP}'
-        image: exit-survey-sail-8.4/app
-        container_name: exit-survey-laravel
-        extra_hosts:
-            - 'host.docker.internal:host-gateway'
-        ports:
-            - '${APP_PORT:-8080}:80'
-            - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
-        environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
-            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
-            IGNITION_LOCAL_SITES_PATH: '${PWD}'
-        volumes:
-            - '.:/var/www/html'
-        networks:
-            - exit-survey-network
-        depends_on:
-            - exit-survey-mysql
-    exit-survey-mysql:
-        image: 'mysql/mysql-server:8.0'
-        container_name: exit-survey-mysql
-        ports:
-            - '${FORWARD_DB_PORT:-33006}:3306'
-        environment:
-            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
-            MYSQL_ROOT_HOST: '%'
-            MYSQL_DATABASE: '${DB_DATABASE}'
-            MYSQL_USER: '${DB_USERNAME}'
-            MYSQL_PASSWORD: '${DB_PASSWORD}'
-            MYSQL_ALLOW_EMPTY_PASSWORD: 1
-            MYSQL_EXTRA_OPTIONS: '${MYSQL_EXTRA_OPTIONS}'
-        volumes:
-            - 'exit-survey-mysql-data:/var/lib/mysql'
-            - './vendor/laravel/sail/database/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
-        networks:
-            - exit-survey-network
-        healthcheck:
-            test:
-                - CMD
-                - mysqladmin
-                - ping
-                - '-p${DB_PASSWORD}'
-            retries: 3
-            timeout: 5s
+  exit-survey-app:
+    image: laravelsail/php84-composer:latest
+    container_name: exit-survey-app          # ← 固有のコンテナ名
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '${APP_PORT:-8080}:80'               # ← ポートも80ではなく8080をデフォルトに
+      - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+    environment:
+      WWWUSER: '${WWWUSER}'
+      LARAVEL_SAIL: 1
+      XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+      XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+      IGNITION_LOCAL_SITES_PATH: '${PWD}'
+    volumes:
+      - '.:/var/www/html'                    # ← プロジェクト専用ディレクトリをマウント
+    networks:
+      - exit-survey-network
+    depends_on:
+      - exit-survey-mysql
+
+  exit-survey-mysql:
+    image: 'mysql/mysql-server:8.0'
+    container_name: exit-survey-mysql        # ← 固有のコンテナ名
+    ports:
+      - '${FORWARD_DB_PORT:-33006}:3306'     # ← デフォルトは 33006 に
+    environment:
+      MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_DATABASE: '${DB_DATABASE}'
+      MYSQL_USER: '${DB_USERNAME}'
+      MYSQL_PASSWORD: '${DB_PASSWORD}'
+      MYSQL_ALLOW_EMPTY_PASSWORD: 1
+      MYSQL_EXTRA_OPTIONS: '${MYSQL_EXTRA_OPTIONS}'
+    volumes:
+      - 'exit-survey-mysql-data:/var/lib/mysql'
+      - './vendor/laravel/sail/database/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
+    networks:
+      - exit-survey-network
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-p${DB_PASSWORD}']
+      retries: 3
+      timeout: 5s
+
 networks:
-    exit-survey-network:
-        driver: bridge
-        name: exit-survey-network
+  exit-survey-network:
+    driver: bridge
+
 volumes:
-    exit-survey-mysql-data:
-        driver: local
-        name: exit-survey-mysql-data
+  exit-survey-mysql-data:
+    driver: local

@@ -19,35 +19,48 @@ class SecurityHeaders
         $response = $next($request);
 
         // セキュリティヘッダーを追加
-        $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-XSS-Protection', '1; mode=block');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        
+
+        // 追加推奨ヘッダ（必要に応じて有効化）
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-site');
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+
         // Content Security Policy - 環境に応じて設定
         if (app()->environment('local', 'development', 'testing')) {
-            // 開発環境: CSPを無効化（Viteのホットリロード対応）
-            // 本番環境では必ずCSPを有効化すること
+            // 開発環境: Vite HMR 用に緩める
+            $csp = implode(' ', [
+                "default-src 'self'",
+                "base-uri 'self'",
+                "frame-ancestors 'none'",
+                "object-src 'none'",
+                "form-action 'self'",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:5173 https://cdnjs.cloudflare.com",
+                "style-src 'self' 'unsafe-inline' http://localhost:5173 https://fonts.bunny.net https://cdnjs.cloudflare.com",
+                "font-src 'self' https://fonts.bunny.net data:",
+                "img-src 'self' data: https:",
+                "connect-src 'self' http://localhost:5173 ws://localhost:5173",
+            ]);
+            $response->headers->set('Content-Security-Policy', $csp);
         } else {
             // 本番環境: 本番ビルドされたアセットに対応したCSP
             $appUrl = config('app.url');
             $parsedUrl = parse_url($appUrl);
             $appHost = $parsedUrl['host'] ?? 'localhost';
-            
-            // Note: React requires 'unsafe-inline' and 'unsafe-eval' for now
-            // Future improvement: implement nonce-based CSP
-            $csp = "default-src 'self'; " .
-                   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; " .
-                   "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://cdnjs.cloudflare.com; " .
-                   "font-src 'self' https://fonts.bunny.net data:; " .
-                   "img-src 'self' data: https:; " .
-                   "connect-src 'self' https://{$appHost} wss://{$appHost}; " .
-                   "object-src 'none'; " .
-                   "base-uri 'self'; " .
-                   "form-action 'self'; " .
-                   "frame-ancestors 'none';";
-            
+
+            $csp = implode(' ', [
+                "default-src 'self'",
+                "base-uri 'self'",
+                "frame-ancestors 'none'",
+                "object-src 'none'",
+                "form-action 'self'",
+                "script-src 'self' https://cdnjs.cloudflare.com",
+                "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://cdnjs.cloudflare.com",
+                "font-src 'self' https://fonts.bunny.net data:",
+                "img-src 'self' data: https:",
+                "connect-src 'self' https://{$appHost} wss://{$appHost}",
+            ]);
             $response->headers->set('Content-Security-Policy', $csp);
         }
 

@@ -34,12 +34,12 @@ class AuditLogTest extends TestCase
         // Log the data
         $log = AuditLog::log('test.action', null, null, $sensitiveData);
 
-        // Check that sensitive fields are removed
-        $this->assertArrayNotHasKey('password', $log->new_values);
-        $this->assertArrayNotHasKey('password_confirmation', $log->new_values);
-        $this->assertArrayNotHasKey('remember_token', $log->new_values);
-        $this->assertArrayNotHasKey('api_token', $log->new_values);
-        $this->assertArrayNotHasKey('credit_card', $log->new_values);
+        // Check that sensitive fields are redacted
+        $this->assertEquals('[REDACTED]', $log->new_values['password']);
+        $this->assertEquals('[REDACTED]', $log->new_values['password_confirmation']);
+        $this->assertEquals('[REDACTED]', $log->new_values['remember_token']);
+        $this->assertEquals('[REDACTED]', $log->new_values['api_token']);
+        $this->assertEquals('[REDACTED]', $log->new_values['credit_card']);
         
         // Check that safe fields remain
         $this->assertArrayHasKey('safe_field', $log->new_values);

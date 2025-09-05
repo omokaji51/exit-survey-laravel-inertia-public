@@ -5,9 +5,9 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "test:e2e": "playwright test",
-        "test:e2e:headed": "playwright test --headed",
-        "test:e2e:ui": "playwright test --ui"
+        "test:e2e": "APP_ENV=production npm run build && APP_ENV=testing playwright test",
+        "test:e2e:headed": "APP_ENV=production npm run build && APP_ENV=testing playwright test --headed",
+        "test:e2e:ui": "APP_ENV=production npm run build && APP_ENV=testing playwright test --ui"
     },
     "devDependencies": {
         "@playwright/test": "^1.55.0",

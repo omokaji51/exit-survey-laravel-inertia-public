@@ -2,6 +2,7 @@ services:
   exit-survey-app:
     image: laravelsail/php84-composer:latest
     container_name: exit-survey-app          # ← 固有のコンテナ名
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=80"]
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
@@ -15,6 +16,7 @@ services:
       IGNITION_LOCAL_SITES_PATH: '${PWD}'
     volumes:
       - '.:/var/www/html'                    # ← プロジェクト専用ディレクトリをマウント
+    working_dir: /var/www/html
     networks:
       - exit-survey-network
     depends_on:

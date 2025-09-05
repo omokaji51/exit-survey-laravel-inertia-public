@@ -62,10 +62,16 @@ npm run build
 ./vendor/bin/sail artisan test
 ./vendor/bin/sail artisan test --filter=特定のテスト名
 
-# E2Eテスト (Playwright)
-npm run test:e2e
-npm run test:e2e:headed  # ブラウザ表示あり
-npm run test:e2e:ui      # UI モード
+# E2Eテスト (Playwright) - 重要: プロダクションビルドを使用
+# Vite開発サーバーではPlaywrightが動作しません
+npm run test:e2e          # 自動的にビルドしてテスト実行
+npm run test:e2e:headed   # ブラウザ表示あり
+npm run test:e2e:ui       # UI モード
+
+# E2Eテスト実行前の注意:
+# 1. public/hot ファイルを削除すること
+# 2. .env で RATE_LIMIT_ENABLED=false を設定
+# 詳細は E2E_TEST_MANUAL.md を参照
 ```
 
 ### コード品質
@@ -137,3 +143,4 @@ pf-fix 66 --dry-run      # 修正計画のみ表示
 - 本番環境では管理者パスワードを必ず変更
 - マイグレーション実行前にバックアップ推奨
 - `./vendor/bin/sail` コマンドはDockerコンテナ内で実行される
+- **E2Eテストは必ずプロダクションビルドで実行**（Vite開発サーバーは使用不可）

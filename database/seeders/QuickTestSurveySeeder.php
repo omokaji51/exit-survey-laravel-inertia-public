@@ -8,69 +8,62 @@ use App\Models\Question;
 
 class QuickTestSurveySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    public function run()
     {
-        // 動作確認用の短いアンケートを作成
         $survey = Survey::create([
-            'title' => '動作確認用アンケート（5問）',
-            'description' => 'システムの動作確認用の短いアンケートです。5問で完了します。',
-            'time_limit' => 5, // 5分
+            'title' => '動作確認用退職者アンケート（5問）',
+            'description' => '開発・テスト用の短いアンケートです。実際の退職者アンケートの前に動作確認にご利用ください。',
+            'time_limit' => 10,
             'is_active' => true,
         ]);
 
-        // 質問を追加
         $questions = [
             [
-                'title' => '現在の部署はどちらですか？',
+                'title' => '退職を決意した主な理由を教えてください。',
                 'type' => 'radio',
-                'options' => ['営業部', '技術部', '総務部', '人事部', 'その他'],
+                'options' => json_encode(['キャリアアップのため', '労働環境への不満', '給与・待遇への不満', '人間関係の問題', 'ワークライフバランスの改善', 'その他']),
                 'required' => true,
-                'order' => 1,
+                'order' => 1
             ],
             [
-                'title' => '在籍年数を教えてください',
+                'title' => '在職中に最も満足していた点は何ですか？',
+                'type' => 'text',
+                'options' => null,
+                'required' => true,
+                'order' => 2
+            ],
+            [
+                'title' => '会社の福利厚生についての満足度を教えてください。',
                 'type' => 'radio',
-                'options' => ['1年未満', '1-3年', '3-5年', '5-10年', '10年以上'],
+                'options' => json_encode(['非常に満足', '満足', '普通', '不満', '非常に不満']),
                 'required' => true,
-                'order' => 2,
+                'order' => 3
             ],
             [
-                'title' => '退職理由を選択してください（複数選択可）',
-                'type' => 'checkbox',
-                'options' => ['キャリアアップ', '給与・待遇', '職場環境', '家族の事情', 'その他'],
+                'title' => '上司との関係性はいかがでしたか？',
+                'type' => 'radio',
+                'options' => json_encode(['非常に良い', '良い', '普通', '悪い', '非常に悪い']),
                 'required' => true,
-                'order' => 3,
+                'order' => 4
             ],
             [
-                'title' => '会社の良かった点を教えてください',
+                'title' => '今後の会社の改善点について、ご意見があればお聞かせください。',
                 'type' => 'textarea',
                 'options' => null,
                 'required' => false,
-                'order' => 4,
-            ],
-            [
-                'title' => '今後の改善点があれば教えてください',
-                'type' => 'textarea',
-                'options' => null,
-                'required' => false,
-                'order' => 5,
+                'order' => 5
             ],
         ];
 
-        foreach ($questions as $questionData) {
+        foreach ($questions as $q) {
             Question::create([
                 'survey_id' => $survey->id,
-                'title' => $questionData['title'],
-                'type' => $questionData['type'],
-                'options' => $questionData['options'],
-                'required' => $questionData['required'],
-                'order' => $questionData['order'],
+                'title' => $q['title'],
+                'type' => $q['type'],
+                'options' => $q['options'],
+                'required' => $q['required'],
+                'order' => $q['order'],
             ]);
         }
-
-        $this->command->info('動作確認用アンケート（5問）を作成しました。');
     }
 }

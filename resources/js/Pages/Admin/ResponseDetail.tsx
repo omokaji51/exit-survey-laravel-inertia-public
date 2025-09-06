@@ -6,8 +6,7 @@ import { LogOut, ArrowLeft } from "lucide-react"
 
 interface Answer {
   id: string
-  answer_text: string | null
-  answer_value: number | null
+  value: string | null
   question: {
     id: string
     title: string
@@ -137,17 +136,17 @@ export default function ResponseDetail({ response }: ResponseDetailProps) {
                     <div className="ml-4">
                       {(answer.question.type === 'text' || answer.question.type === 'textarea') && (
                         <p className="text-gray-700 whitespace-pre-wrap">
-                          {answer.answer_text || '（未回答）'}
+                          {answer.value || '（未回答）'}
                         </p>
                       )}
                       {answer.question.type === 'rating' && (
                         <p className="text-gray-700">
-                          評価: {answer.answer_value !== null ? `${answer.answer_value} / 5` : '（未回答）'}
+                          評価: {answer.value ? `${answer.value} / 5` : '（未回答）'}
                         </p>
                       )}
                       {(answer.question.type === 'radio' || answer.question.type === 'select' || answer.question.type === 'checkbox') && (
                         <p className="text-gray-700">
-                          {answer.answer_text || '（未回答）'}
+                          {answer.value || '（未回答）'}
                         </p>
                       )}
                     </div>

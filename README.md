@@ -55,11 +55,21 @@ npm run dev
 ./vendor/bin/sail artisan db:seed
 ```
 
+### 管理者アカウントセットアップ
+
+```bash
+# セキュアな管理者アカウントを作成（推奨）
+docker compose exec exit-survey-app php artisan admin:setup
+```
+
+詳細は[管理者セットアップガイド](./docs/ADMIN_SETUP_GUIDE.md)を参照してください。
+
 ## ドキュメント
 
 詳細なドキュメントは[docsディレクトリ](./docs)を参照してください。
 
 - 📚 [開発者向けガイド](./docs/CLAUDE.md) - Claude Code向け開発ガイド
+- 🔐 [管理者セットアップガイド](./docs/ADMIN_SETUP_GUIDE.md) - セキュアな管理者設定手順
 - 🚀 [デプロイメントガイド](./docs/DEPLOYMENT.md) - 本番環境へのデプロイ手順
 - 🧪 [E2Eテストガイド](./docs/E2E_TEST_MANUAL.md) - E2Eテストの実行方法
 - 🔒 [セキュリティ監査レポート](./docs/SECURITY_AUDIT_REPORT.md) - セキュリティ実装状況

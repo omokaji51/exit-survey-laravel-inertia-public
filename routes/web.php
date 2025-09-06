@@ -37,7 +37,7 @@ Route::get('/test-login', fn () => Inertia::render('Auth/Login'));
 Route::get('/test', fn () => Inertia::render('Test'));
 
 // テスト環境専用エンドポイント（本番で誤有効化されないよう環境条件でガード）
-if (app()->environment('testing')) {
+if (app()->environment('testing') && env('ENABLE_TEST_ROUTES', false)) {
     // throttle を無効化したい場合は、ConditionalThrottle 等の実装に合わせて調整
     Route::withoutMiddleware(['throttle'])->group(function () {
         Route::post('/test/login', [SurveyController::class, 'login']);

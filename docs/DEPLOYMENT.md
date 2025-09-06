@@ -53,6 +53,8 @@ php artisan db:seed --force
 
 #### CORS設定
 - `config/cors.php`で`APP_URL`のみを許可するよう設定済み
+- 許可されるメソッド: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`
+- 許可されるヘッダー: `Content-Type`, `Authorization`, `X-Requested-With`, `X-CSRF-Token`, `X-Inertia`, `X-Inertia-Version`, `Accept`, `Origin`
 - 追加のオリジンが必要な場合は環境変数で管理することを推奨
 
 ### 4. 管理者アカウントの設定

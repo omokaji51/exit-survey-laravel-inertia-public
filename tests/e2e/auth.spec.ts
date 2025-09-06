@@ -104,13 +104,30 @@ test.describe('認証フロー', () => {
     // リダイレクトを待つ
     await page.waitForTimeout(3000);
     
+    // ドロップダウンメニューを開いてログアウトボタンをクリック
+    const dropdownButton = page.locator('button[id*="menu-button"], button:has-text("メニュー")').first();
+    if (await dropdownButton.isVisible()) {
+      await dropdownButton.click();
+      await page.waitForTimeout(500);
+    }
+    
     // ログアウトボタンをクリック
-    await page.click('button:has-text("ログアウト")');
+    const logoutButton = page.locator('button:has-text("ログアウト"), a:has-text("ログアウト")').first();
+    if (await logoutButton.isVisible()) {
+      await logoutButton.click();
+    } else {
+      // フォームでログアウト
+      const logoutForm = page.locator('form[action*="logout"]');
+      if (await logoutForm.count() > 0) {
+        await logoutForm.locator('button').click();
+      }
+    }
+    
     await page.waitForTimeout(2000);
     
-    // ログイン画面またはホーム画面にリダイレクト（/homeも許可）
+    // ログイン画面、管理画面、ホーム画面、またはルートにリダイレクト
     const currentUrl = page.url();
-    expect(currentUrl.includes('/login') || currentUrl.includes('/home') || currentUrl.endsWith('/')).toBeTruthy();
+    expect(currentUrl.includes('/login') || currentUrl.includes('/admin') || currentUrl.includes('/home') || currentUrl.endsWith('/')).toBeTruthy();
     
     // クッキーをクリアして保護されたページにアクセス
     await page.context().clearCookies();

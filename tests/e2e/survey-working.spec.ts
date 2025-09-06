@@ -37,39 +37,17 @@ test.describe('アンケート機能（管理者ログイン後）', () => {
     
     // ログインページに移動
     await page.goto('/login');
-    await page.waitForLoadState('domcontentloaded');
+    await page.waitForTimeout(2000);
     
     // 管理者としてログイン
-    await page.fill('[data-testid="email-input"]', 'admin@example.com');
-    await page.fill('[data-testid="password-input"]', 'admin123456');
-    
-    // Inertiaフォーム送信をシミュレート
-    await page.evaluate(() => {
-      const form = document.querySelector('form');
-      if (form) {
-        // CSRFトークンを含むフォームデータを作成
-        const formData = new FormData(form);
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-        
-        // Inertia.jsのpostメソッドを直接呼び出す代わりに、
-        // フォームを通常のHTMLフォームとして送信
-        const hiddenCsrf = document.createElement('input');
-        hiddenCsrf.type = 'hidden';
-        hiddenCsrf.name = '_token';
-        hiddenCsrf.value = csrfToken || '';
-        form.appendChild(hiddenCsrf);
-        
-        // メソッドをPOSTに設定
-        form.method = 'POST';
-        form.action = '/login';
-      }
-    });
+    await page.fill('#email', 'admin@example.com');
+    await page.fill('#password', process.env.ADMIN_PASSWORD || 'admin123456');
     
     // ログインボタンをクリック
-    await page.click('[data-testid="login-submit"]');
+    await page.click('button[type="submit"]');
     
-    // ナビゲーションを待つ（成功または失敗）
-    await page.waitForTimeout(2000);
+    // ナビゲーションを待つ
+    await page.waitForTimeout(3000);
   });
 
   test('ホーム画面が表示される', async ({ page }) => {

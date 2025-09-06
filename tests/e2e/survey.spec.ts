@@ -38,8 +38,8 @@ test.describe('アンケート回答フロー', () => {
     // アンケートカードが表示されることを確認
     await expect(page.locator('.rounded-lg').first()).toBeVisible();
     
-    // アンケートタイトルが表示されることを確認
-    await expect(page.locator('text=退職者アンケート')).toBeVisible();
+    // アンケートタイトルが表示されることを確認（複数要素があるため、最初の要素を取得）
+    await expect(page.locator('text=退職者アンケート').first()).toBeVisible();
   });
 
   test('アンケートを開始して回答できる', async ({ page }) => {

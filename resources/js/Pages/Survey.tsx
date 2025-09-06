@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { Head, usePage, router } from '@inertiajs/react'
-import axios from 'axios'
 import { Card, CardContent } from "@/Components/ui/card"
 import { Button } from "@/Components/ui/button"
 import { ProgressBar } from "@/Components/survey/ProgressBar"
@@ -112,7 +111,7 @@ export default function Survey() {
     }
     
     try {
-      const response = await axios.post(`/survey/${survey.id}/start`)
+      const response = await window.axios.post(`/survey/${survey.id}/start`)
       
       setResponseId(response.data.id)
       setStartTime(() => {
@@ -152,7 +151,7 @@ export default function Survey() {
         }
       })
       
-      const response = await axios.post(`/survey/${survey.id}/save`, {
+      const response = await window.axios.post(`/survey/${survey.id}/save`, {
         answers: answersArray,
         time_spent: timeSpent
       })
@@ -192,7 +191,7 @@ export default function Survey() {
         }
       })
       
-      const response = await axios.post(`/survey/${survey.id}/complete`, {
+      const response = await window.axios.post(`/survey/${survey.id}/complete`, {
         answers: answersArray,
         time_spent: timeSpent
       })

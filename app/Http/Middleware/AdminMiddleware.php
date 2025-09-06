@@ -20,7 +20,8 @@ class AdminMiddleware
                 return response()->json(['error' => '管理者権限が必要です。'], 403);
             }
             
-            abort(403, '管理者権限が必要です。');
+            // 非管理者ユーザーはホームへリダイレクト
+            return redirect('/home');
         }
 
         return $next($request);

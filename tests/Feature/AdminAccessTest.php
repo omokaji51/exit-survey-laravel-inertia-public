@@ -21,11 +21,11 @@ class AdminAccessTest extends TestCase
         
         // Test admin dashboard
         $response = $this->get('/admin');
-        $response->assertStatus(403);
+        $response->assertRedirect('/home');
         
         // Test admin responses
         $response = $this->get('/admin/responses');
-        $response->assertStatus(403);
+        $response->assertRedirect('/home');
     }
 
     /**
@@ -70,7 +70,7 @@ class AdminAccessTest extends TestCase
         $this->actingAs($user);
         
         $response = $this->get('/settings');
-        $response->assertStatus(403);
+        $response->assertRedirect('/home');
         
         // Test as admin
         $admin = User::factory()->create(['role' => 'admin']);

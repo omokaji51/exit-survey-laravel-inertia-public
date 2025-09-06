@@ -47,9 +47,9 @@ php artisan db:seed --force
 ### 3. セキュリティ設定
 
 #### Content Security Policy (CSP)
-- 開発環境では無効化されていますが、本番環境では自動的に有効化されます
-- `APP_URL`に基づいて適切なCSPが設定されます
-- 追加のドメインが必要な場合は`SecurityHeaders`ミドルウェアを編集してください
+- CSPはNginxレベルで設定・管理されます
+- アプリケーションレベルでのCSP設定は行いません
+- 詳細はWebサーバー設定のセクションを参照してください
 
 #### CORS設定
 - `config/cors.php`で`APP_URL`のみを許可するよう設定済み
@@ -81,6 +81,7 @@ chown -R www-data:www-data bootstrap/cache
 #### Nginx設定
 
 本アプリケーションでは、セキュリティヘッダーはNginx側で設定します。
+**アプリケーションレベルのセキュリティヘッダーミドルウェアは実装していません。**
 
 **必須のセキュリティヘッダー:**
 - `X-Frame-Options: DENY`

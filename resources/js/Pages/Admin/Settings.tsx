@@ -27,7 +27,7 @@ export default function Settings({ settings }: SettingsProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    put('/admin/settings')
+    router.post('/settings', data)
   }
 
   const handleLogout = () => {

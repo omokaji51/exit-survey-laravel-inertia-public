@@ -24,6 +24,7 @@ cookies.txt
 # Test related files
 .env.testing
 .env.example.bak
+.env.e2e
 playwright-report/
 test-results/
 tests/e2e/screenshots/

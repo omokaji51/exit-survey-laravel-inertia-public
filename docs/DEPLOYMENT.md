@@ -78,37 +78,26 @@ chown -R www-data:www-data bootstrap/cache
 
 ### 6. Webサーバー設定
 
-#### Nginx設定例
+#### Nginx設定
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name your-domain.com;
-    root /path/to/public;
+本アプリケーションでは、セキュリティヘッダーはNginx側で設定します。
 
-    # SSL設定
-    ssl_certificate /path/to/ssl/cert.pem;
-    ssl_certificate_key /path/to/ssl/key.pem;
+**必須のセキュリティヘッダー:**
+- `X-Frame-Options: DENY`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Content-Security-Policy` (環境に応じて調整)
+- `Permissions-Policy` (必要に応じて設定)
+- `Strict-Transport-Security` (HTTPS環境で必須)
 
-    # セキュリティヘッダー（PHPで設定済みのものと重複しないよう注意）
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+**基本的な設定項目:**
+- Laravel用のリライトルール設定
+- PHP-FPMとの連携設定
+- SSL/TLS設定（HTTPS環境）
+- 静的ファイルのキャッシュ設定
+- アクセスログとエラーログの設定
 
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
-        fastcgi_index index.php;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-        include fastcgi_params;
-    }
-
-    location ~ /\.(?!well-known).* {
-        deny all;
-    }
-}
-```
+詳細な設定例については、お使いのNginxバージョンとサーバー環境に応じて適切に設定してください。
 
 ### 7. 監視とログ
 

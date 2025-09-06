@@ -144,9 +144,23 @@ export default function ResponseDetail({ response }: ResponseDetailProps) {
                           評価: {answer.value ? `${answer.value} / 5` : '（未回答）'}
                         </p>
                       )}
-                      {(answer.question.type === 'radio' || answer.question.type === 'select' || answer.question.type === 'checkbox') && (
+                      {(answer.question.type === 'radio' || answer.question.type === 'select') && (
                         <p className="text-gray-700">
                           {answer.value || '（未回答）'}
+                        </p>
+                      )}
+                      {answer.question.type === 'checkbox' && (
+                        <p className="text-gray-700">
+                          {answer.value ? (
+                            (() => {
+                              try {
+                                const parsed = JSON.parse(answer.value)
+                                return Array.isArray(parsed) ? parsed.join('、') : answer.value
+                              } catch {
+                                return answer.value
+                              }
+                            })()
+                          ) : '（未回答）'}
                         </p>
                       )}
                     </div>

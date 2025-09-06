@@ -187,6 +187,25 @@ export function QuestionRenderer({ question, questionNumber, value, onChange }: 
       );
     }
     
+    if (question.type === 'text') {
+      return (
+        <div className="space-y-4">
+          <input
+            type="text"
+            value={value as string || ''}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="回答を入力してください..."
+            className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            data-testid="text-response"
+          />
+          <div className="flex items-center justify-between text-sm text-slate-500">
+            <span>{question.required ? '必須回答' : '任意回答'}</span>
+            <span data-testid="character-count">{(value as string || '').length} 文字</span>
+          </div>
+        </div>
+      );
+    }
+    
     return renderOptions();
   };
 

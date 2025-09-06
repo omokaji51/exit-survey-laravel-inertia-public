@@ -39,8 +39,8 @@ class SetupAdminCommandTest extends TestCase
             ->where('user_id', $admin->id)
             ->first();
         $this->assertNotNull($log);
-        $metadata = json_decode($log->metadata, true);
-        $this->assertEquals('CLI', $metadata['created_by']);
+        $newValues = $log->new_values;
+        $this->assertEquals('CLI', $newValues['created_by']);
     }
 
     /**

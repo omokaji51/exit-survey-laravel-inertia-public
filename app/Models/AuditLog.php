@@ -57,8 +57,16 @@ class AuditLog extends Model
             $newValues = self::truncateData($newValues);
         }
 
+        // Handle user_id for CLI context
+        $userId = auth()->id();
+        
+        // If model is a User and action indicates it's a self-action, use the model's id
+        if (!$userId && $model instanceof User && in_array($action, ['admin.created', 'admin.password_updated', 'user.promoted_to_admin'])) {
+            $userId = $model->id;
+        }
+
         return static::create([
-            'user_id' => auth()->id(),
+            'user_id' => $userId,
             'action' => $action,
             'model_type' => $model ? get_class($model) : null,
             'model_id' => optional($model)->id,

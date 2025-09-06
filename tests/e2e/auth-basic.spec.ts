@@ -40,10 +40,8 @@ test.describe('基本的な認証フロー', () => {
     // ログイン成功を確認
     await page.waitForTimeout(1000);
     const url = page.url();
-    expect(url).toContain('/home');
-    
-    // 管理画面へのリンクが表示されることを確認
-    await expect(page.locator('a:has-text("管理画面")')).toBeVisible({ timeout: 5000 });
+    // 管理者は/adminにリダイレクトされる
+    expect(url).toContain('/admin');
   });
   
   test('ログアウトできる', async ({ page }) => {

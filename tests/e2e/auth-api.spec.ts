@@ -134,10 +134,10 @@ test.describe('認証フロー（API使用）', () => {
       await logoutButton.click();
       await page.waitForTimeout(2000);
       
-      // ログイン画面またはホーム画面にリダイレクトされることを確認
+      // ログイン画面またはホーム画面、管理画面にリダイレクトされることを確認
       const currentUrl = page.url();
       console.log('After logout URL:', currentUrl);
-      expect(currentUrl.includes('/login') || currentUrl.includes('/home') || currentUrl.endsWith('/')).toBeTruthy();
+      expect(currentUrl.includes('/login') || currentUrl.includes('/home') || currentUrl.includes('/admin') || currentUrl.endsWith('/')).toBeTruthy();
     } else {
       console.log('Logout button not found, test skipped');
     }

@@ -45,8 +45,7 @@ test.describe('管理機能（一般ユーザー）', () => {
 
     // テスト用ルートで登録（CSRFなし）
     const response = await request.post('/test/register', {
-      data: userData,
-      headers: testHeaders
+      data: userData
     });
 
     // 登録が成功した場合、ログイン画面に移動してログイン

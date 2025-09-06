@@ -11,6 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - E2Eテストが全て成功するように修正済み（デバッグ用ファイル除く）
 - 管理画面の回答詳細ページを実装済み
 - CSRFトークンエラー対策でwindow.axiosを使用
+- AuditLogモデルにCLIコンテキスト対応を追加（2025/09/07）
+- E2Eテストの管理者ログイン後のリダイレクト先を/adminに修正（2025/09/07）
+- セキュリティテストを環境差異に対応（2025/09/07）
 
 ## 技術スタック
 
@@ -77,6 +80,8 @@ npm run test:e2e:ui       # UI モード
 # E2Eテスト実行前の注意:
 # 1. public/hot ファイルを削除すること
 # 2. .env で RATE_LIMIT_ENABLED=false を設定
+# 3. 管理者ログイン後は/adminにリダイレクトされます（/homeではない）
+# 4. 一部のセキュリティテストは環境依存のためスキップされる場合があります
 # 詳細は E2E_TEST_MANUAL.md を参照
 ```
 
@@ -138,13 +143,14 @@ pf-fix 66 --dry-run      # 修正計画のみ表示
 詳細: `.claude/commands/pr-fix.md`
 
 ## セキュリティ実装状況
-- CSRF保護（Laravel標準）
+- CSRF保護（Laravel標準、Inertia.js連携）
 - XSS対策（React自動エスケープ）
 - SQLインジェクション対策（Eloquent ORM）
-- 入力検証（サーバーサイド）
-- 監査ログ（AuditLogモデル）
+- 入力検証（サーバーサイド、フォームリクエストクラス使用）
+- 監査ログ（AuditLogモデル、CLIコンテキスト対応済み）
 - 機密情報のサニタイゼーション（パスワード等を除外）
 - セキュリティヘッダー（Nginxレベルで設定・管理、アプリケーションレベルのミドルウェアは未実装）
+- セッション管理（HTTPOnly Cookie、SameSite設定）
 
 ## 注意事項
 - 本番環境では管理者パスワードを必ず変更
@@ -153,3 +159,5 @@ pf-fix 66 --dry-run      # 修正計画のみ表示
 - **E2Eテストは必ずプロダクションビルドで実行**（Vite開発サーバーは使用不可）
 - **日本語・日本時間設定済み**（config/app.php: timezone='Asia/Tokyo', locale='ja'）
 - **CSRFトークンエラー対策**: Survey.tsx等でaxiosではなくwindow.axiosを使用すること
+- **AuditLogのCLI対応**: CLIコンテキスト（artisanコマンド等）ではauth()->id()がnullになるため、モデル自体のIDを使用
+- **E2Eテストのドロップダウン対応**: ログアウトボタンがドロップダウンメニュー内にある場合の処理を実装済み

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Http\Requests\Survey\SaveAnswerRequest;
+use App\Http\Requests\Survey\SubmitAnswerRequest;
 
 class ResponseController extends Controller
 {
@@ -54,7 +56,7 @@ class ResponseController extends Controller
         return response()->json($response);
     }
 
-    public function save(Request $request, Survey $survey)
+    public function save(SaveAnswerRequest $request, Survey $survey)
     {
         $user = Auth::user();
         
@@ -72,21 +74,7 @@ class ResponseController extends Controller
             return response()->json(['error' => 'Response already completed'], 409);
         }
 
-        $validated = $request->validate([
-            'answers' => 'array',
-            'answers.*.question_id' => [
-                'required',
-                'exists:questions,id',
-                function ($attribute, $value, $fail) use ($survey) {
-                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
-                    if (!$questionBelongsToSurvey) {
-                        $fail('The selected question does not belong to this survey.');
-                    }
-                },
-            ],
-            'answers.*.value' => 'nullable|max:65535',
-            'time_spent' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
         
         \Log::info('Validation passed', ['validated' => $validated]);
 
@@ -125,25 +113,11 @@ class ResponseController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function complete(Request $request, Survey $survey)
+    public function complete(SubmitAnswerRequest $request, Survey $survey)
     {
         $user = Auth::user();
         
-        $validated = $request->validate([
-            'answers' => 'required|array',
-            'answers.*.question_id' => [
-                'required',
-                'exists:questions,id',
-                function ($attribute, $value, $fail) use ($survey) {
-                    $questionBelongsToSurvey = $survey->questions()->where('id', $value)->exists();
-                    if (!$questionBelongsToSurvey) {
-                        $fail('The selected question does not belong to this survey.');
-                    }
-                },
-            ],
-            'answers.*.value' => 'nullable|max:65535',
-            'time_spent' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
         
         \Log::info('Survey complete requested', [
             'user_id' => $user->id, 

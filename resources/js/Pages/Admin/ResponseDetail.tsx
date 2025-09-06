@@ -10,8 +10,8 @@ interface Answer {
   answer_value: number | null
   question: {
     id: string
-    question_text: string
-    question_type: string
+    title: string
+    type: string
     options: any | null
     order: number
   }
@@ -132,20 +132,20 @@ export default function ResponseDetail({ response }: ResponseDetailProps) {
                 sortedAnswers.map((answer, index) => (
                   <div key={answer.id} className="border-b pb-4 last:border-0">
                     <p className="font-semibold mb-2">
-                      問{index + 1}. {answer.question.question_text}
+                      問{index + 1}. {answer.question.title}
                     </p>
                     <div className="ml-4">
-                      {answer.question.question_type === 'text' && (
+                      {(answer.question.type === 'text' || answer.question.type === 'textarea') && (
                         <p className="text-gray-700 whitespace-pre-wrap">
                           {answer.answer_text || '（未回答）'}
                         </p>
                       )}
-                      {answer.question.question_type === 'rating' && (
+                      {answer.question.type === 'rating' && (
                         <p className="text-gray-700">
                           評価: {answer.answer_value !== null ? `${answer.answer_value} / 5` : '（未回答）'}
                         </p>
                       )}
-                      {answer.question.question_type === 'choice' && (
+                      {(answer.question.type === 'radio' || answer.question.type === 'select' || answer.question.type === 'checkbox') && (
                         <p className="text-gray-700">
                           {answer.answer_text || '（未回答）'}
                         </p>

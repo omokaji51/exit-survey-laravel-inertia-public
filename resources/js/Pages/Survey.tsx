@@ -66,6 +66,7 @@ export default function Survey() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCompleted, setIsCompleted] = useState(existingResponse?.isCompleted || false)
   const [autoSaveInterval, setAutoSaveInterval] = useState<ReturnType<typeof setInterval> | null>(null)
+  const [lastSaved, setLastSaved] = useState<Date | null>(null)
 
   const sortedQuestions = [...survey.questions].sort((a, b) => a.order - b.order)
   const currentQuestion = sortedQuestions[currentQuestionIndex]
@@ -157,6 +158,7 @@ export default function Survey() {
       })
       
       console.log('Save response:', response.data)
+      setLastSaved(new Date())
     } catch (error: any) {
       console.error('Failed to save answers:', error)
       // 自動保存のエラーはユーザーに通知しない（UXを妨げないため）
@@ -314,12 +316,16 @@ export default function Survey() {
                 />
               )}
 
-              <div className="flex items-center justify-center mb-8">
-                <div className="flex items-center space-x-2 text-sm text-slate-500">
-                  <Save className="w-4 h-4 text-green-500" />
-                  <span data-testid="text-auto-save">自動保存済み</span>
+              {lastSaved && (
+                <div className="flex items-center justify-center mb-8">
+                  <div className="flex items-center space-x-2 text-sm text-slate-500">
+                    <Save className="w-4 h-4 text-green-500" />
+                    <span data-testid="text-auto-save">
+                      自動保存済み ({lastSaved.toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'})})
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex items-center justify-between pt-8 border-t border-slate-200">
                 <Button

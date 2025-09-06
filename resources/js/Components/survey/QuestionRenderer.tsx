@@ -172,16 +172,16 @@ export function QuestionRenderer({ question, questionNumber, value, onChange }: 
       return (
         <div className="space-y-4">
           <Textarea
-            value={value as string}
+            value={value as string || ''}
             onChange={handleTextChange}
             rows={6}
             placeholder="こちらにご意見をご記入ください..."
-            className="w-full resize-none"
+            className="w-full resize-none p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             data-testid="textarea-response"
           />
           <div className="flex items-center justify-between text-sm text-slate-500">
-            <span>任意回答</span>
-            <span data-testid="character-count">{(value as string).length} 文字</span>
+            <span>{question.required ? '必須回答' : '任意回答'}</span>
+            <span data-testid="character-count">{(value as string || '').length} 文字</span>
           </div>
         </div>
       );

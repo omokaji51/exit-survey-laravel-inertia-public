@@ -72,18 +72,32 @@ test.describe('アンケート機能（管理者ログイン後）', () => {
   test('アンケートカードが表示される', async ({ page }) => {
     const url = page.url();
     
-    if (url.includes('/home')) {
-      // アンケートカードの要素を確認
-      const surveyCard = page.locator('.rounded-lg').first();
+    // 管理者の場合は/adminにリダイレクトされる可能性があるので、/homeに移動
+    if (url.includes('/admin')) {
+      await page.goto('/home');
+      await page.waitForTimeout(2000);
+    }
+    
+    if (page.url().includes('/home')) {
+      // アンケートカードが存在することを確認
+      const surveyCards = page.locator('.rounded-lg');
+      const cardCount = await surveyCards.count();
       
-      if (await surveyCard.isVisible()) {
-        // カード内の要素を確認
-        await expect(surveyCard).toBeVisible();
+      if (cardCount > 0) {
+        // 最初のカードが表示されることを確認
+        await expect(surveyCards.first()).toBeVisible();
         
-        // アンケートタイトルが含まれているか確認
-        const cardText = await surveyCard.textContent();
-        expect(cardText).toBeTruthy();
+        // アンケートに関連するテキストが存在することを確認
+        const pageContent = await page.textContent('body');
+        const hasSurveyContent = pageContent?.includes('アンケート') || 
+                                pageContent?.includes('Survey') ||
+                                pageContent?.includes('開始');
+        expect(hasSurveyContent).toBeTruthy();
+      } else {
+        console.log('No survey cards found on the page');
       }
+    } else {
+      console.log('Not on home page, current URL:', page.url());
     }
   });
 });

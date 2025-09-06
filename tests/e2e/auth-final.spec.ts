@@ -1,14 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 // 全てのテストで使用するヘッダー
-const testHeaders = {
-  'X-Testing': 'true',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-};
-
-test.use({
-  extraHTTPHeaders: testHeaders,
-});
 
 test.describe('認証フロー', () => {
   // セットアップヘルパー関数
@@ -100,7 +92,7 @@ test.describe('認証フロー', () => {
     // ナビゲーションを待つ
     await page.waitForTimeout(3000);
     
-    // URLを確認（管理者も/homeにリダイレクト）
+    // URLを確認（管理者は/adminにリダイレクト）
     const url = page.url();
     console.log('Admin login URL:', url);
     
@@ -111,10 +103,11 @@ test.describe('認証フロー', () => {
       console.log('Login errors:', errors);
     }
     
-    expect(url).toContain('/home');
+    // 管理者は/adminにリダイレクトされることを確認
+    expect(url).toContain('/admin');
     
-    // 管理画面へのリンクが表示されることを確認
-    await expect(page.locator('a:has-text("管理画面")')).toBeVisible({ timeout: 5000 });
+    // 管理画面の要素が表示されることを確認
+    await expect(page.locator('h1, h2').filter({ hasText: /管理|Admin|ダッシュボード/i })).toBeVisible({ timeout: 5000 });
   });
 
   test('無効な認証情報ではログインできない', async ({ page }) => {
@@ -158,14 +151,25 @@ test.describe('認証フロー', () => {
       page.click('button[type="submit"]')
     ]);
     
-    // ホーム画面でログアウトボタンをクリック
-    await page.click('button:has-text("ログアウト")');
-    await page.waitForTimeout(2000);
+    // ページを一度リロードしてCSRFトークンを更新
+    await page.reload();
+    await page.waitForTimeout(1000);
     
-    // ログイン画面またはトップページにリダイレクト
+    // 管理画面でログアウトボタンをクリック
+    await page.click('button:has-text("ログアウト")');
+    
+    // ログアウト処理とリダイレクトを待つ
+    await page.waitForTimeout(3000);
+    
+    // トップページ(/)にリダイレクトされることを確認
     const currentUrl = page.url();
     console.log('After logout URL:', currentUrl);
-    expect(currentUrl.includes('/login') || currentUrl.endsWith('/') || currentUrl.includes('/home')).toBeTruthy();
+    
+    // URLがルートパス（http://localhost:8080/）であることを確認
+    const isRootPath = currentUrl === 'http://localhost:8080/' || 
+                      currentUrl === 'http://localhost:3000/' || 
+                      currentUrl.match(/^https?:\/\/[^\/]+\/$/);
+    expect(isRootPath).toBeTruthy();
     
     // 新しいセッションでホームページにアクセス
     await page.context().clearCookies();

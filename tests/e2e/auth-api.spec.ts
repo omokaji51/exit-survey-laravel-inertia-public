@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 test.describe('認証フロー（API使用）', () => {
   // ベースヘッダー
   const headers = {
-    'X-Testing': 'true',
     'Accept': 'application/json',
     'Content-Type': 'application/json',
   };

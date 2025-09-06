@@ -12,7 +12,6 @@ test.describe('認証フロー（簡易版）', () => {
         last_name: '太郎'
       },
       headers: {
-        'X-Testing': 'true',
         'Accept': 'application/json',
       }
     });

@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\AuditLog;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
 
 class SurveyController extends Controller
 {
@@ -72,12 +74,9 @@ class SurveyController extends Controller
         ]);
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:8',
-        ]);
+        $credentials = $request->validated();
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
@@ -97,14 +96,9 @@ class SurveyController extends Controller
         ])->onlyInput('email');
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validated = $request->validate([
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:8|confirmed',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-        ]);
+        $validated = $request->validated();
 
         try {
             $user = DB::transaction(function () use ($validated) {

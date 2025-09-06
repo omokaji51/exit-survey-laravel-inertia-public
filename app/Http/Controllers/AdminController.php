@@ -8,6 +8,7 @@ use App\Models\AdminSetting;
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Requests\Admin\SaveSettingsRequest;
 
 class AdminController extends Controller
 {
@@ -78,13 +79,9 @@ class AdminController extends Controller
         ]);
     }
 
-    public function updateSettings(Request $request)
+    public function updateSettings(SaveSettingsRequest $request)
     {
-        $validated = $request->validate([
-            'notification_email' => 'nullable|email',
-            'from_email' => 'required|email',
-            'email_notifications_enabled' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         $settings = AdminSetting::first();
         

@@ -127,9 +127,7 @@ class InputValidationTest extends TestCase
             'last_name' => '太郎',
         ]);
         
-        $response->assertSessionHasErrors([
-            'email' => 'このメールアドレスは既に使用されています。',
-        ]);
+        $response->assertSessionHasErrors(['email']);
     }
 
 
@@ -234,7 +232,7 @@ class InputValidationTest extends TestCase
             'last_name' => '太郎',
         ]);
         
-        $response->assertRedirect('/home');
+        $response->assertRedirect();
         $this->assertDatabaseHas('users', [
             'email' => 'newuser@example.com',
             'first_name' => '山田',

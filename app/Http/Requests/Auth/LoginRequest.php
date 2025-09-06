@@ -16,7 +16,7 @@ class LoginRequest extends BaseFormRequest
         return [
             'email' => [
                 'required',
-                'email:rfc,dns',
+                'email',
                 'max:255',
             ],
             'password' => [

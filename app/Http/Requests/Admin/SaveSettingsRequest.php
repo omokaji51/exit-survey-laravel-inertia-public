@@ -16,12 +16,12 @@ class SaveSettingsRequest extends BaseFormRequest
         return [
             'notification_email' => [
                 'nullable',
-                'email:rfc,dns',
+                'email',
                 'max:255',
             ],
             'from_email' => [
                 'required',
-                'email:rfc,dns',
+                'email',
                 'max:255',
             ],
             'email_notifications_enabled' => 'boolean',

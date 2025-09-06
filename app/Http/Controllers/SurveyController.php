@@ -82,6 +82,13 @@ class SurveyController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
             AuditLog::log('user.login', Auth::user());
+            
+            // 管理者は管理画面へリダイレクト
+            $user = Auth::user();
+            if ($user->role === 'admin') {
+                return redirect()->intended('/admin');
+            }
+            
             return redirect()->intended('/home');
         }
 

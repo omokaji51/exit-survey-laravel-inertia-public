@@ -123,4 +123,89 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/');
         $this->assertGuest();
     }
+
+    /**
+     * Test password must be at least 8 characters
+     */
+    public function test_password_must_be_at_least_8_characters(): void
+    {
+        $response = $this->post('/register', [
+            'email' => 'test@example.com',
+            'password' => 'short',
+            'password_confirmation' => 'short',
+            'first_name' => 'Test',
+            'last_name' => 'User',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+    }
+
+    /**
+     * Test duplicate email registration is rejected
+     */
+    public function test_duplicate_email_registration_is_rejected(): void
+    {
+        User::factory()->create(['email' => 'existing@example.com']);
+
+        $response = $this->post('/register', [
+            'email' => 'existing@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'first_name' => 'Test',
+            'last_name' => 'User',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+    }
+
+    /**
+     * Test admin role user redirects to admin dashboard
+     */
+    public function test_admin_user_redirects_to_admin_dashboard(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => bcrypt('password123'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/admin');
+        $this->assertAuthenticated();
+    }
+
+    /**
+     * Test password is properly hashed
+     */
+    public function test_password_is_properly_hashed(): void
+    {
+        $this->post('/register', [
+            'email' => 'test@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'first_name' => 'Test',
+            'last_name' => 'User',
+        ]);
+
+        $user = User::where('email', 'test@example.com')->first();
+        
+        // パスワードが平文で保存されていないことを確認
+        $this->assertNotEquals('password123', $user->password);
+        
+        // bcryptでハッシュ化されていることを確認
+        $this->assertTrue(password_verify('password123', $user->password));
+    }
+
+    /**
+     * Test all required fields are validated
+     */
+    public function test_all_required_fields_are_validated(): void
+    {
+        $response = $this->post('/register', []);
+
+        $response->assertSessionHasErrors(['email', 'password', 'first_name', 'last_name']);
+    }
 }

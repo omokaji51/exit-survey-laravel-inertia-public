@@ -127,23 +127,39 @@ export function QuestionRenderer({ question, questionNumber, value, onChange }: 
       
       case 'select':
         return (
-          <select
+          <RadioGroup
             value={value as string}
-            onChange={handleSelectChange}
-            className="w-full mt-3 p-2 border border-gray-300 rounded-md"
-            data-testid={`select-${question.id}`}
+            onValueChange={handleRadioChange}
+            data-testid={`select-group-${question.id}`}
           >
-            <option value="">選択してください</option>
-            {options.map((option, index) => (
-              <option 
-                key={index} 
-                value={option}
-                data-testid={`select-option-${question.id}-${index}`}
-              >
-                {option}
-              </option>
-            ))}
-          </select>
+            <div className="space-y-3">
+              {options.map((option, index) => (
+                <div 
+                  key={index} 
+                  className={`flex items-center p-4 border rounded-lg cursor-pointer transition-colors ${
+                    value === option 
+                      ? 'border-blue-500 bg-blue-50' 
+                      : 'border-slate-200 hover:bg-slate-50'
+                  }`}
+                  onClick={() => handleRadioChange(option)}
+                >
+                  <RadioGroupItem 
+                    value={option} 
+                    id={`select-option-${index}`}
+                    className="mr-3 pointer-events-none"
+                    data-testid={`select-option-${index}`}
+                  />
+                  <Label 
+                    htmlFor={`select-option-${index}`} 
+                    className="flex-grow cursor-pointer text-slate-700 pointer-events-none"
+                    data-testid={`select-label-${index}`}
+                  >
+                    {option}
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </RadioGroup>
         )
       
       default:

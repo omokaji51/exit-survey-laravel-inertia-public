@@ -6,6 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 退職者アンケートシステム - 企業の退職プロセスにおけるフィードバック収集を効率化するWebアプリケーション
 
+### 最新の変更点
+- アプリケーション全体を日本語・日本時間（Asia/Tokyo）デフォルトに設定済み
+- E2Eテストが全て成功するように修正済み（デバッグ用ファイル除く）
+- 管理画面の回答詳細ページを実装済み
+- CSRFトークンエラー対策でwindow.axiosを使用
+
 ## 技術スタック
 
 - **バックエンド**: Laravel 10 (PHP 8.1+), MySQL 8.0, Laravel Sanctum
@@ -144,3 +150,5 @@ pf-fix 66 --dry-run      # 修正計画のみ表示
 - マイグレーション実行前にバックアップ推奨
 - `./vendor/bin/sail` コマンドはDockerコンテナ内で実行される
 - **E2Eテストは必ずプロダクションビルドで実行**（Vite開発サーバーは使用不可）
+- **日本語・日本時間設定済み**（config/app.php: timezone='Asia/Tokyo', locale='ja'）
+- **CSRFトークンエラー対策**: Survey.tsx等でaxiosではなくwindow.axiosを使用すること

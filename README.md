@@ -9,7 +9,7 @@
 ### 主要機能
 
 **一般ユーザー機能**
-- メールアドレスによる簡易ログイン（初回自動登録）
+- メールアドレスとパスワードによるユーザー登録・ログイン
 - 制限時間付きアンケート実行
 - 自動保存機能（30秒間隔）
 - プログレスバー・時間警告表示
@@ -17,8 +17,9 @@
 
 **管理者機能**
 - 回答統計ダッシュボード
-- 回答データの管理・削除
-- システム設定変更
+- 回答データの管理・閲覧・削除
+- メール通知設定
+- 監査ログ機能
 
 ## 技術スタック
 
@@ -50,11 +51,17 @@
 git clone git@github.com:uni51/exit-survey-laravel-inertia.git
 cd exit-survey-laravel-inertia
 
+# 環境設定ファイルのコピー
+cp .env.example .env
+
 # Sail起動
 ./vendor/bin/sail up -d
 
 # 依存関係インストール
 ./vendor/bin/sail npm install
+
+# アプリケーションキー生成
+./vendor/bin/sail artisan key:generate
 
 # フロントエンド開発サーバー起動
 npm run dev
@@ -74,24 +81,28 @@ npm run dev
 
 ### テスト用アカウント
 
-**ダミーユーザー**
-- **メールアドレス**: `dummy@example.com`
-- **認証**: パスワード不要（メールアドレスのみ）
+**管理者アカウント**
+- **メールアドレス**: 環境変数`ADMIN_EMAIL`で設定（デフォルト: `admin@example.com`）
+- **パスワード**: 環境変数`ADMIN_PASSWORD`で設定
+- **作成方法**: `./vendor/bin/sail artisan db:seed --class=AdminUserSeeder`
 
-このアカウントで以下の機能を確認できます：
-- 退職者アンケートの回答
-- 管理者画面の確認
+**一般ユーザー**
+- 新規登録フォーム（`/register`）から作成
+- パスワード要件: 8文字以上
 
 ### 主要エンドポイント
 
 #### 一般ユーザー
-- `/` - ホーム画面（アンケート一覧）
+- `/` - ランディングページ
+- `/home` - ホーム画面（アンケート一覧）
 - `/survey/{survey}` - アンケート実行
 - `/login` - ログイン
+- `/register` - 新規登録
 
 #### 管理者
 - `/admin` - 管理ダッシュボード
 - `/admin/responses` - 回答一覧
+- `/admin/responses/{id}` - 回答詳細
 - `/settings` - システム設定
 
 ## データベース設計
@@ -104,6 +115,7 @@ npm run dev
 - **responses**: 回答セッション
 - **answers**: 個別回答データ
 - **admin_settings**: システム設定
+- **audit_logs**: 監査ログ
 
 ## 開発コマンド
 
@@ -144,17 +156,22 @@ database/
 
 ## セキュリティ機能
 
-- CSRF保護
+- CSRF保護（Laravel標準）
 - XSS対策（React自動エスケープ）
-- SQL インジェクション対策（Eloquent ORM）
-- Auto Increment IDによるデータ管理
+- SQLインジェクション対策（Eloquent ORM）
+- パスワードハッシュ化（bcrypt）
+- セッション暗号化（60分タイムアウト）
+- 監査ログ（全重要操作を記録）
+- レート制限（ログイン: 5回/分、登録: 3回/分）
 
 ## 技術的特徴
 
-- **リアルタイム自動保存**: データ損失防止
+- **リアルタイム自動保存**: データ損失防止（30秒間隔）
 - **タイマー機能**: 制限時間の可視化
 - **レスポンシブデザイン**: マルチデバイス対応
 - **型安全性**: TypeScript完全対応
+- **日本語対応**: 日本語ロケール、日本時間（JST）デフォルト
+- **CSRFトークン管理**: window.axiosによる自動付与
 
 ## ライセンス
 

@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // これで vendor の Sanctum マイグレーションを実行しない
+        Sanctum::ignoreMigrations();
+
+        // ついでの安全策（ほかのstringの既定長を191に）
+        Schema::defaultStringLength(191);
     }
 }

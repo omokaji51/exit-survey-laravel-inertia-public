@@ -48,9 +48,6 @@ export default function Home() {
                 </h1>
               </div>
               <div className="flex items-center space-x-4">
-                <Link href="/settings" className="text-sm text-blue-600 hover:text-blue-800">
-                  設定
-                </Link>
                 <div className="flex items-center space-x-2">
                   <div className="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center">
                     <User className="w-4 h-4 text-slate-600" />

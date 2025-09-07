@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ExitSurveySeeder::class,
             AdminSettingSeeder::class,
+            QuickTestSurveySeeder::class,
+            TestGeneralUserSeeder::class,
         ]);
     }
 }

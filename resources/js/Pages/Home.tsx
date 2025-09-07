@@ -48,9 +48,6 @@ export default function Home() {
                 </h1>
               </div>
               <div className="flex items-center space-x-4">
-                <Link href="/admin" className="text-sm text-blue-600 hover:text-blue-800">
-                  管理画面
-                </Link>
                 <Link href="/settings" className="text-sm text-blue-600 hover:text-blue-800">
                   設定
                 </Link>

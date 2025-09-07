@@ -45,16 +45,11 @@ export default function Settings() {
                   設定
                 </h1>
               </div>
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center">
                 <Link href="/home">
                   <Button variant="outline" size="sm">
                     <Home className="w-4 h-4 mr-2" />
                     ホームに戻る
-                  </Button>
-                </Link>
-                <Link href="/admin">
-                  <Button variant="outline" size="sm">
-                    管理画面
                   </Button>
                 </Link>
               </div>

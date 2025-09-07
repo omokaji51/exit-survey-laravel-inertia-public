@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,7 +22,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // これで vendor の Sanctum マイグレーションを実行しない
-        Sanctum::ignoreMigrations();
+        if (class_exists(\Laravel\Sanctum\Sanctum::class)) {
+            Sanctum::ignoreMigrations();
+        }
 
         // ついでの安全策（ほかのstringの既定長を191に）
         Schema::defaultStringLength(191);

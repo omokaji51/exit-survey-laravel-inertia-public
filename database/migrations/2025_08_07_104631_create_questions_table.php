@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('type');
             $table->text('title');
             $table->text('description')->nullable();
-            $table->json('options')->nullable();
+            $table->longText('options')->nullable(); 
             $table->boolean('required')->default(false);
             $table->integer('order');
             $table->timestamp('created_at')->useCurrent();

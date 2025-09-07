@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 退職者アンケートシステム - 企業の退職プロセスにおけるフィードバック収集を効率化するWebアプリケーション
 
+詳細な要件定義については [REQUIREMENTS.md](./REQUIREMENTS.md) を参照してください。
+
 ### 最新の変更点
 - アプリケーション全体を日本語・日本時間（Asia/Tokyo）デフォルトに設定済み
 - E2Eテストが全て成功するように修正済み（デバッグ用ファイル除く）

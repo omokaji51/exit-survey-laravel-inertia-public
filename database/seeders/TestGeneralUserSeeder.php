@@ -13,28 +13,22 @@ class TestGeneralUserSeeder extends Seeder
         // 動作確認用の一般ユーザーを作成
         $testUsers = [
             [
-                'name' => 'テストユーザー1',
+                'first_name' => 'テスト',
+                'last_name' => 'ユーザー1',
                 'email' => 'test1@example.com',
-                'employee_code' => 'TEST001',
-                'department' => '開発部',
-                'position' => '一般社員',
-                'is_admin' => false,
+                'role' => 'user',
             ],
             [
-                'name' => 'テストユーザー2',
+                'first_name' => 'テスト',
+                'last_name' => 'ユーザー2',
                 'email' => 'test2@example.com',
-                'employee_code' => 'TEST002',
-                'department' => '営業部',
-                'position' => '主任',
-                'is_admin' => false,
+                'role' => 'user',
             ],
             [
-                'name' => 'テストユーザー3',
+                'first_name' => 'テスト',
+                'last_name' => 'ユーザー3',
                 'email' => 'test3@example.com',
-                'employee_code' => 'TEST003',
-                'department' => '人事部',
-                'position' => '係長',
-                'is_admin' => false,
+                'role' => 'user',
             ],
         ];
 
@@ -50,5 +44,6 @@ class TestGeneralUserSeeder extends Seeder
         $this->command->info('テスト用一般ユーザーを作成しました:');
         $this->command->info('- メールアドレス: test1@example.com, test2@example.com, test3@example.com');
         $this->command->info('- パスワード: password123');
+        $this->command->info('- 権限: user (一般ユーザー)');
     }
 }

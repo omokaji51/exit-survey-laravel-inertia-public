@@ -112,16 +112,30 @@ export default function Survey() {
     }
     
     try {
-      const response = await window.axios.post(`/survey/${survey.id}/start`)
+      const response = await fetch(`/survey/${survey.id}/start`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+      })
       
-      setResponseId(response.data.id)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      
+      setResponseId(data.id)
       setStartTime(() => {
-        const date = new Date(response.data.started_at)
+        const date = new Date(data.started_at)
         return isNaN(date.getTime()) ? new Date() : date
       })
     } catch (error: any) {
       console.error('Failed to start survey:', error)
-      if (error.response?.status === 419) {
+      if (error.message.includes('419')) {
         alert('セッションがタイムアウトしました。ページを更新してください。')
       } else {
         alert('アンケートを開始できませんでした')
@@ -152,12 +166,27 @@ export default function Survey() {
         }
       })
       
-      const response = await window.axios.post(`/survey/${survey.id}/save`, {
-        answers: answersArray,
-        time_spent: timeSpent
+      const response = await fetch(`/survey/${survey.id}/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          answers: answersArray,
+          time_spent: timeSpent
+        })
       })
       
-      console.log('Save response:', response.data)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      
+      console.log('Save response:', data)
       setLastSaved(new Date())
     } catch (error: any) {
       console.error('Failed to save answers:', error)
@@ -193,12 +222,26 @@ export default function Survey() {
         }
       })
       
-      const response = await window.axios.post(`/survey/${survey.id}/complete`, {
-        answers: answersArray,
-        time_spent: timeSpent
+      const response = await fetch(`/survey/${survey.id}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          answers: answersArray,
+          time_spent: timeSpent
+        })
       })
       
-      console.log('Complete response:', response.data)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      console.log('Complete response:', data)
       
       setIsCompleted(true)
       setIsCompletionModalOpen(true)

@@ -8,6 +8,7 @@ import { QuestionRenderer } from "@/Components/survey/QuestionRenderer"
 import { TimeWarningModal } from "@/Components/survey/TimeWarningModal"
 import { CompletionModal } from "@/Components/survey/CompletionModal"
 import { ChevronLeft, ChevronRight, Save, User } from "lucide-react"
+import axios from 'axios'
 
 interface Question {
   id: number
@@ -112,21 +113,7 @@ export default function Survey() {
     }
     
     try {
-      const response = await fetch(`/survey/${survey.id}/start`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        credentials: 'same-origin'
-      })
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      
-      const data = await response.json()
+      const { data } = await axios.post(`/survey/${survey.id}/start`)
       
       setResponseId(data.id)
       setStartTime(() => {
@@ -135,7 +122,7 @@ export default function Survey() {
       })
     } catch (error: any) {
       console.error('Failed to start survey:', error)
-      if (error.message.includes('419')) {
+      if (error.response?.status === 419) {
         alert('セッションがタイムアウトしました。ページを更新してください。')
       } else {
         alert('アンケートを開始できませんでした')
@@ -166,25 +153,10 @@ export default function Survey() {
         }
       })
       
-      const response = await fetch(`/survey/${survey.id}/save`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          answers: answersArray,
-          time_spent: timeSpent
-        })
+      const { data } = await axios.post(`/survey/${survey.id}/save`, {
+        answers: answersArray,
+        time_spent: timeSpent
       })
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      
-      const data = await response.json()
       
       console.log('Save response:', data)
       setLastSaved(new Date())
@@ -222,25 +194,11 @@ export default function Survey() {
         }
       })
       
-      const response = await fetch(`/survey/${survey.id}/complete`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          answers: answersArray,
-          time_spent: timeSpent
-        })
+      const { data } = await axios.post(`/survey/${survey.id}/complete`, {
+        answers: answersArray,
+        time_spent: timeSpent
       })
       
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      
-      const data = await response.json()
       console.log('Complete response:', data)
       
       setIsCompleted(true)

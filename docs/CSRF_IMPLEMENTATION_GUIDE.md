@@ -4,176 +4,168 @@
 
 このドキュメントでは、Laravel + Inertia.js (React) 環境におけるCSRF保護の実装について説明します。
 
-## 現在の実装状況
+## 実装完了状況（2025年9月）
 
-### 一時的な対処（2024年現在）
+### Inertia.jsベストプラクティスへの移行完了
 
-現在、システムではCSRF保護の一時的な例外設定を使用しています：
+システムは完全にInertia.jsのベストプラクティスに従ったCSRF保護を実装しています：
 
-```php
-// app/Http/Middleware/VerifyCsrfToken.php
-protected $except = [
-    'survey/*/start',
-    'survey/*/save',
-    'survey/*/complete',
-];
-```
+#### 実装済みの変更
 
-この設定により、アンケート機能は正常に動作しますが、セキュリティ面で最適ではありません。
+1. **CSRFトークンメタタグの削除**
+   - `app.blade.php`から`csrf-token`メタタグを削除
+   - Inertia.jsのXSRF-TOKENクッキーによる自動保護に移行
 
-### 使用している実装
+2. **Inertia routerの使用**
+   - axiosからInertia routerに移行
+   - 自動的なCSRFトークン処理
 
-- **axios**を使用したAjax通信
-- **bootstrap.js**でCSRFトークンの設定
-- インターセプターによるトークンの自動更新
+3. **レスポンス形式の変更**
+   - JSONレスポンスからInertiaレスポンスへ
+   - フラッシュデータによるデータ共有
 
-```javascript
-// resources/js/bootstrap.js
-window.axios.interceptors.request.use(function (config) {
-    let token = document.head.querySelector('meta[name="csrf-token"]');
-    if (token) {
-        config.headers['X-CSRF-TOKEN'] = token.content;
-    }
-    return config;
-});
-```
+4. **エラーハンドリング**
+   - 419エラーの適切な処理を実装
 
-## 推奨される恒久的解決策
+### 現在の実装詳細
 
-### Laravel + Inertia.jsのベストプラクティス
-
-#### 1. Inertia標準の実装への移行
-
-現在の実装：
-```javascript
-// axios使用
-const { data } = await axios.post(`/survey/${survey.id}/start`)
-```
-
-推奨される実装：
-```javascript
-// Inertia router使用
+#### Survey.tsx - Inertia routerによる実装
+```typescript
 import { router } from '@inertiajs/react'
 
+// アンケート開始
 router.post(`/survey/${survey.id}/start`, {}, {
     preserveState: true,
     preserveScroll: true,
     onSuccess: (page) => {
-        // 成功時の処理
+        const response = page.props.flash?.response as Response
+        setCurrentResponse(response)
+        setStartTime(new Date())
     }
+})
+
+// 自動保存
+router.post(`/survey/${survey.id}/save`, {
+    answers: currentAnswers,
+    time_spent: Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+}, {
+    preserveState: true,
+    preserveScroll: true,
+    only: ['flash']
 })
 ```
 
-#### 2. CSRFトークンメタタグの削除
-
-```blade
-<!-- resources/views/app.blade.php から削除 -->
-<meta name="csrf-token" content="{{ csrf_token() }}">
-```
-
-Inertia.jsはXSRF-TOKENクッキーを自動的に使用するため、メタタグは不要です。
-
-#### 3. コントローラーの修正
-
-現在の実装：
+#### ResponseController.php - Inertiaレスポンス
 ```php
-// JSONレスポンス
-return response()->json($response);
+// アンケート開始
+return back()->with('flash', ['response' => $responseData]);
+
+// 自動保存
+return back()->with('flash', ['success' => true]);
+
+// 完了時
+return redirect()->route('home')->with('success', 'アンケートが完了しました。');
 ```
 
-推奨される実装：
-```php
-// Inertiaレスポンス
-return back()->with('response', $response);
-// または部分的な更新
-return redirect()->back()->with(['flash' => ['response' => $response]]);
+## bootstrap.jsの簡素化
+
+現在の`bootstrap.js`は基本的なaxios設定のみを保持：
+
+```javascript
+// resources/js/bootstrap.js
+import axios from 'axios';
+window.axios = axios;
+window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+window.axios.defaults.withCredentials = true;
 ```
 
-### 実装計画
-
-詳細な実装計画は[CSRF Solution Plan](../claudedocs/csrf-solution-plan.md)を参照してください。
+CSRFトークンの手動設定は不要になり、Inertia.jsが自動的に処理します。
 
 ## エラーハンドリング
 
 ### 419エラーの適切な処理
 
 ```php
-// bootstrap/app.php
-->withExceptions(function (Exceptions $exceptions) {
-    $exceptions->respond(function (Response $response, Request $request) {
-        if ($response->getStatusCode() === 419) {
-            if ($request->inertia()) {
-                return back()->with('error', 'セッションがタイムアウトしました。');
-            }
+// app/Exceptions/Handler.php
+public function render($request, Throwable $exception)
+{
+    if ($exception instanceof HttpException && $exception->getStatusCode() === 419) {
+        if ($request->inertia()) {
+            return back()->with('error', 'セッションがタイムアウトしました。ページをリロードしてください。');
         }
-        return $response;
-    });
-});
+    }
+    
+    return parent::render($request, $exception);
+}
 ```
 
 ## セキュリティ考慮事項
 
-### 現在の課題
+### 実装済みのセキュリティ対策
 
-1. **CSRF例外設定によるリスク**
-   - 特定のルートでCSRF保護が無効化されている
-   - クロスサイトリクエストフォージェリ攻撃の可能性
+1. **完全なCSRF保護**
+   - Inertia.jsによる自動CSRF保護
+   - XSRF-TOKENクッキーの自動処理
+   - 全てのPOSTリクエストが保護される
 
 2. **セッション管理**
-   - 長時間のセッションでトークンが期限切れになる可能性
-   - ユーザーエクスペリエンスへの影響
+   - 暗号化されたセッション（SESSION_ENCRYPT=true）
+   - HTTPOnly Cookie（SESSION_HTTP_ONLY=true）
+   - SameSite設定（SESSION_SAME_SITE=lax）
 
-### 推奨される対策
+### 残作業
 
-1. **段階的な移行**
-   - 開発環境で十分なテストを実施
-   - 本番環境への影響を最小化
-
-2. **モニタリング**
-   - 419エラーの発生率を監視
-   - ユーザーからのフィードバックを収集
+1. **VerifyCsrfTokenの除外設定削除**
+   - 現在コメントアウトされている除外設定を完全に削除
+   - 本番環境での動作確認後に実施
 
 ## テスト方法
 
-### ローカルでのテスト
+### テスト済みの項目
+
+1. **E2Eテスト**
+   - XSRF-TOKENクッキーの存在確認
+   - セッション管理の動作確認
+   - アンケート機能の完全なフロー
+
+2. **PHPUnitテスト**
+   - Inertiaレスポンス（302リダイレクト）の確認
+   - フラッシュデータの検証
+
+### テスト実行方法
 
 ```bash
-# アンケート機能のテスト
-1. ユーザーとしてログイン
-2. アンケートに回答
-3. データが正しく保存されることを確認
+# E2Eテスト
+APP_ENV=testing npm run test:e2e -- security.spec.ts
+APP_ENV=testing npm run test:e2e -- session-check.spec.ts
 
-# CSRF保護のテスト
-1. ブラウザの開発者ツールでCSRFトークンを削除
-2. リクエストが適切に拒否されることを確認
-```
-
-### E2Eテスト
-
-```bash
-# Playwrightでの自動テスト
-npm run test:e2e
+# PHPUnitテスト
+./vendor/bin/sail test tests/Feature/SurveyResponseTest.php
 ```
 
 ## トラブルシューティング
 
-### よくある問題
+### 解決済みの問題
 
-1. **419エラーが頻発する場合**
-   - セッションの設定を確認
-   - ドメイン設定が正しいか確認
-   - HTTPSの設定を確認
+1. **419エラー（CSRF token mismatch）**
+   - 解決方法: Inertia routerの使用により自動解決
 
-2. **axiosでCSRFトークンが送信されない場合**
-   - bootstrap.jsが正しく読み込まれているか確認
-   - withCredentials設定を確認
+2. **Route [home] not defined エラー**
+   - 解決方法: ルートに適切な名前を付与
 
 ## 今後の改善点
 
-1. **Inertia.js標準実装への完全移行**
-2. **CSRF例外設定の削除**
-3. **セッション管理の最適化**
-4. **エラーハンドリングの改善**
+1. **VerifyCsrfTokenの除外設定を完全に削除**
+   - 本番環境での動作確認後に実施
+
+## 変更履歴
+
+- **2025年9月**: Inertia.jsベストプラクティスへの完全移行
+  - CSRFトークンメタタグの削除
+  - Inertia routerの実装
+  - テストコードの更新
+  - ルート名の追加
+  - ログファイルの日次ローテーション設定
 
 ## 参考リンク
 

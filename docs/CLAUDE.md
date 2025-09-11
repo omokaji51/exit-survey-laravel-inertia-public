@@ -12,10 +12,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - アプリケーション全体を日本語・日本時間（Asia/Tokyo）デフォルトに設定済み
 - E2Eテストが全て成功するように修正済み（デバッグ用ファイル除く）
 - 管理画面の回答詳細ページを実装済み
-- CSRFトークンエラー対策でwindow.axiosを使用
 - AuditLogモデルにCLIコンテキスト対応を追加（2025/09/07）
 - E2Eテストの管理者ログイン後のリダイレクト先を/adminに修正（2025/09/07）
 - セキュリティテストを環境差異に対応（2025/09/07）
+- **Inertia.jsベストプラクティスに従ったCSRF保護を実装（2025/09/11）**
+- **ログファイルの日次ローテーション設定（2025/09/11）**
+- **主要ルートに名前を追加（home, survey.*, admin.*, etc）（2025/09/11）**
 
 ## 技術スタック
 
@@ -160,6 +162,7 @@ pf-fix 66 --dry-run      # 修正計画のみ表示
 - `./vendor/bin/sail` コマンドはDockerコンテナ内で実行される
 - **E2Eテストは必ずプロダクションビルドで実行**（Vite開発サーバーは使用不可）
 - **日本語・日本時間設定済み**（config/app.php: timezone='Asia/Tokyo', locale='ja'）
-- **CSRFトークンエラー対策**: Survey.tsx等でaxiosではなくwindow.axiosを使用すること
+- **CSRF保護はInertia.jsが自動処理**（XSRF-TOKENクッキーを使用、メタタグ不要）
 - **AuditLogのCLI対応**: CLIコンテキスト（artisanコマンド等）ではauth()->id()がnullになるため、モデル自体のIDを使用
 - **E2Eテストのドロップダウン対応**: ログアウトボタンがドロップダウンメニュー内にある場合の処理を実装済み
+- **ログファイル**: 日次ローテーション（laravel-YYYY-MM-DD.log形式）で14日分保持

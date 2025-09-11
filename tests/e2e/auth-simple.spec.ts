@@ -42,17 +42,7 @@ test.describe('認証フロー（簡易版）', () => {
     await page.fill('[data-testid="email-input"]', 'admin@example.com');
     await page.fill('[data-testid="password-input"]', 'admin123456');
     
-    // CSRFトークンを追加
-    await page.evaluate(() => {
-      const meta = document.querySelector('meta[name="csrf-token"]');
-      if (meta) {
-        const token = meta.getAttribute('content');
-        // Axiosのデフォルトヘッダーに設定
-        if ((window as any).axios) {
-          (window as any).axios.defaults.headers.common['X-CSRF-TOKEN'] = token;
-        }
-      }
-    });
+    // Inertia.jsではCSRFトークンは自動的に処理される
     
     // ログイン
     await page.click('[data-testid="login-submit"]');

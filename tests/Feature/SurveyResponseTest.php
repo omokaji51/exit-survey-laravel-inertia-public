@@ -70,15 +70,11 @@ class SurveyResponseTest extends TestCase
     public function test_ユーザーはアンケートを開始できる(): void
     {
         $response = $this->actingAs($this->user)
-            ->post("/survey/{$this->survey->id}/start")
-            ->assertStatus(200)
-            ->assertJsonStructure([
-                'id',
-                'user_id',
-                'survey_id',
-                'started_at',
-                'is_completed',
-            ]);
+            ->post("/survey/{$this->survey->id}/start");
+            
+        // Inertia.jsではリダイレクトレスポンスとなる
+        $response->assertStatus(302)
+            ->assertSessionHas('flash.response');
 
         $this->assertDatabaseHas('responses', [
             'user_id' => $this->user->id,
@@ -95,11 +91,15 @@ class SurveyResponseTest extends TestCase
 
     public function test_回答を自動保存できる(): void
     {
-        // アンケートを開始
-        $startResponse = $this->actingAs($this->user)
-            ->post("/survey/{$this->survey->id}/start");
+        // アンケートを開始してレスポンスを作成
+        $response = Response::create([
+            'user_id' => $this->user->id,
+            'survey_id' => $this->survey->id,  
+            'started_at' => now(),
+            'is_completed' => false,
+        ]);
         
-        $responseId = $startResponse->json('id');
+        $responseId = $response->id;
 
         // 回答を保存
         $answers = [
@@ -122,7 +122,8 @@ class SurveyResponseTest extends TestCase
                 'answers' => $answers,
                 'time_spent' => 120,
             ])
-            ->assertStatus(200);
+            ->assertStatus(302)
+            ->assertSessionHas('flash.success');
 
         // テキスト回答の確認
         $this->assertDatabaseHas('answers', [
@@ -148,11 +149,15 @@ class SurveyResponseTest extends TestCase
 
     public function test_アンケートを完了できる(): void
     {
-        // アンケートを開始
-        $startResponse = $this->actingAs($this->user)
-            ->post("/survey/{$this->survey->id}/start");
+        // アンケートを開始してレスポンスを作成
+        $response = Response::create([
+            'user_id' => $this->user->id,
+            'survey_id' => $this->survey->id,
+            'started_at' => now(),
+            'is_completed' => false,
+        ]);
         
-        $responseId = $startResponse->json('id');
+        $responseId = $response->id;
 
         // 全ての必須質問に回答
         $answers = [
@@ -183,10 +188,8 @@ class SurveyResponseTest extends TestCase
                 'answers' => $answers,
                 'time_spent' => 300,
             ])
-            ->assertStatus(200)
-            ->assertJson([
-                'success' => true,
-            ]);
+            ->assertStatus(302)
+            ->assertRedirect('/home');
 
         // 回答が完了としてマークされているか確認
         $response = Response::find($responseId);
@@ -197,11 +200,15 @@ class SurveyResponseTest extends TestCase
 
     public function test_必須質問に回答していない場合は完了できない(): void
     {
-        // アンケートを開始
-        $startResponse = $this->actingAs($this->user)
-            ->post("/survey/{$this->survey->id}/start");
+        // アンケートを開始してレスポンスを作成
+        $response = Response::create([
+            'user_id' => $this->user->id,
+            'survey_id' => $this->survey->id,
+            'started_at' => now(),
+            'is_completed' => false,
+        ]);
         
-        $responseId = $startResponse->json('id');
+        $responseId = $response->id;
 
         // 必須質問を一部スキップ
         $answers = [
@@ -218,10 +225,7 @@ class SurveyResponseTest extends TestCase
                 'answers' => $answers,
                 'time_spent' => 100,
             ])
-            ->assertStatus(200)
-            ->assertJson([
-                'success' => true,
-            ]);
+            ->assertStatus(422); // バリデーションエラー
     }
 
     public function test_他のユーザーの回答は編集できない(): void
@@ -229,10 +233,14 @@ class SurveyResponseTest extends TestCase
         $otherUser = User::factory()->create();
         
         // 他のユーザーでアンケートを開始
-        $startResponse = $this->actingAs($otherUser)
-            ->post("/survey/{$this->survey->id}/start");
+        $response = Response::create([
+            'user_id' => $otherUser->id,
+            'survey_id' => $this->survey->id,
+            'started_at' => now(),
+            'is_completed' => false,
+        ]);
         
-        $responseId = $startResponse->json('id');
+        $responseId = $response->id;
 
         // 別のユーザーで回答を保存しようとする
         $this->actingAs($this->user)
@@ -254,6 +262,7 @@ class SurveyResponseTest extends TestCase
         
         $this->actingAs($this->user)
             ->post("/survey/{$inactiveSurvey->id}/start")
-            ->assertStatus(200); // アクティブでないアンケートでも開始は可能
+            ->assertStatus(302) // Inertia.jsではリダイレクトレスポンス
+            ->assertSessionHas('flash.response');
     }
 }

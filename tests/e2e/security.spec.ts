@@ -6,9 +6,11 @@ test.describe('セキュリティ機能', () => {
     await page.goto('/login');
     await page.waitForTimeout(3000); // ページの完全読み込みを待つ
     
-    // CSRFトークンがmetaタグに存在することを確認
-    const csrfToken = await page.getAttribute('meta[name="csrf-token"]', 'content');
-    expect(csrfToken).toBeTruthy();
+    // Inertia.jsではXSRF-TOKENクッキーが自動的に処理される
+    // クッキーが設定されていることを確認
+    const cookies = await page.context().cookies();
+    const xsrfCookie = cookies.find(cookie => cookie.name === 'XSRF-TOKEN');
+    expect(xsrfCookie).toBeTruthy();
     
     // ログインフォームが存在することを確認（CSRF保護はInertiaが自動的に処理）
     await expect(page.locator('#email')).toBeVisible();

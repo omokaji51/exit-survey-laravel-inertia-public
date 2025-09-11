@@ -59,12 +59,10 @@ test.describe('Quick Test Survey Flow', () => {
     await page.goto('/login');
     await page.waitForTimeout(2000);
     
-    // CSRFトークンが存在することを確認
-    const csrfToken = await page.evaluate(() => {
-      const meta = document.querySelector('meta[name="csrf-token"]');
-      return meta ? meta.getAttribute('content') : null;
-    });
+    // Inertia.jsではXSRF-TOKENクッキーが自動的に使用される
+    const cookies = await page.context().cookies();
+    const xsrfCookie = cookies.find(cookie => cookie.name === 'XSRF-TOKEN');
     
-    expect(csrfToken).toBeTruthy();
+    expect(xsrfCookie).toBeTruthy();
   });
 });

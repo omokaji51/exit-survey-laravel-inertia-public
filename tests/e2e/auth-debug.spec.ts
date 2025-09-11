@@ -18,12 +18,10 @@ test('デバッグ: 新規登録フォーム送信', async ({ page }) => {
   await page.goto('/register');
   await page.waitForLoadState('networkidle');
   
-  // CSRFトークンの確認
-  const csrfToken = await page.evaluate(() => {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    return meta ? meta.getAttribute('content') : null;
-  });
-  console.log('CSRF Token:', csrfToken);
+  // Inertia.jsではXSRF-TOKENクッキーが自動的に使用される
+  const cookies = await page.context().cookies();
+  const xsrfCookie = cookies.find(cookie => cookie.name === 'XSRF-TOKEN');
+  console.log('XSRF Cookie exists:', !!xsrfCookie);
 
   // フォームに入力
   await page.fill('[data-testid="email-input"]', 'debug@example.com');

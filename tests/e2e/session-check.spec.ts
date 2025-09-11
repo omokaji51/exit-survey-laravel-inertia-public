@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // 全てのテストで使用するヘッダー
 
-test.describe('Session and CSRF Token Test', () => {
+test.describe('Session Test', () => {
   const testUserEmail = `session_test_${Date.now()}@example.com`;
   const testUserPassword = 'password123';
   

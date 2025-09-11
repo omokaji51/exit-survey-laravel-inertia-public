@@ -13,9 +13,9 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         // APIルートのCSRF検証を一時的に無効化
-        'survey/*/start',
-        'survey/*/save',
-        'survey/*/complete',
+        // 'survey/*/start',
+        // 'survey/*/save',
+        // 'survey/*/complete',
     ];
     
 }

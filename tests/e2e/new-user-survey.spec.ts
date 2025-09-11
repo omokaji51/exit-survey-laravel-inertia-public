@@ -56,15 +56,7 @@ test.describe('New User Survey Test', () => {
     await page.goto('/login');
     await page.waitForTimeout(2000);
     
-    // metaタグからCSRFトークンを取得
-    const csrfToken = await page.evaluate(() => {
-      const meta = document.querySelector('meta[name="csrf-token"]');
-      return meta ? meta.getAttribute('content') : null;
-    });
-    
-    console.log('CSRF Token from meta tag:', csrfToken);
-    expect(csrfToken).toBeTruthy();
-    
+    // Inertia.jsではXSRF-TOKENクッキーが自動的に使用される
     // クッキーからXSRFトークンを確認
     const cookies = await page.context().cookies();
     const xsrfCookie = cookies.find(cookie => cookie.name === 'XSRF-TOKEN');

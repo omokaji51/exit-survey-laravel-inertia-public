@@ -74,6 +74,7 @@ docker compose exec exit-survey-app php artisan admin:setup
 - 🚀 [デプロイメントガイド](./docs/DEPLOYMENT.md) - 本番環境へのデプロイ手順
 - 🧪 [E2Eテストガイド](./docs/E2E_TEST_MANUAL.md) - E2Eテストの実行方法
 - 🔒 [セキュリティ監査レポート](./docs/SECURITY_AUDIT_REPORT.md) - セキュリティ実装状況
+- 🛡️ [CSRF保護実装ガイド](./docs/CSRF_IMPLEMENTATION_GUIDE.md) - CSRF保護の実装と改善計画
 
 ## ライセンス
 

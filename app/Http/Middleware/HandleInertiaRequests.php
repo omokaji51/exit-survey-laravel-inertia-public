@@ -37,7 +37,12 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            // flashメッセージの共有を一旦削除（エラーの原因）
+            'flash' => [
+                'message' => fn () => $request->session()->get('message'),
+                'error' => fn () => $request->session()->get('error'),
+                'success' => fn () => $request->session()->get('success'),
+                'response' => fn () => $request->session()->get('flash.response'),
+            ],
         ];
     }
 }

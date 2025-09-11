@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class Handler extends ExceptionHandler
 {
@@ -26,5 +27,20 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+    
+    /**
+     * Prepare exception for rendering.
+     */
+    public function render($request, Throwable $exception)
+    {
+        // CSRF token mismatch (419) handling for Inertia requests
+        if ($exception instanceof HttpException && $exception->getStatusCode() === 419) {
+            if ($request->inertia()) {
+                return back()->with('error', 'セッションがタイムアウトしました。ページを更新して再度お試しください。');
+            }
+        }
+        
+        return parent::render($request, $exception);
     }
 }

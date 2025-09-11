@@ -18,19 +18,9 @@ class ResponseController extends Controller
     {
         $user = Auth::user();
         
-        // デバッグ用ログ
-        \Log::info('Survey start request headers', [
-            'X-CSRF-TOKEN' => request()->header('X-CSRF-TOKEN'),
-            'X-XSRF-TOKEN' => request()->header('X-XSRF-TOKEN'),
-            'X-Requested-With' => request()->header('X-Requested-With'),
-            'Cookie' => request()->header('Cookie'),
-            'Session ID' => session()->getId(),
-            'Session Token' => session()->token(),
-        ]);
-        
         if (!$user) {
             \Log::error('Survey start failed: User not authenticated');
-            return response()->json(['error' => 'User not authenticated'], 401);
+            return redirect()->route('login')->with('error', 'ログインが必要です');
         }
         
         \Log::info('Survey start requested', ['user_id' => $user->id, 'survey_id' => $survey->id]);
@@ -41,7 +31,14 @@ class ResponseController extends Controller
 
         if ($existingResponse) {
             \Log::info('Existing response found', ['response_id' => $existingResponse->id]);
-            return response()->json($existingResponse);
+            $responseData = [
+                'id' => $existingResponse->id,
+                'userId' => $existingResponse->user_id,
+                'surveyId' => $existingResponse->survey_id,
+                'startedAt' => $existingResponse->started_at->toIso8601String(),
+                'isCompleted' => $existingResponse->is_completed,
+            ];
+            return back()->with('flash', ['response' => $responseData]);
         }
 
         $response = Response::create([
@@ -53,7 +50,15 @@ class ResponseController extends Controller
         
         \Log::info('New response created', ['response_id' => $response->id]);
 
-        return response()->json($response);
+        $responseData = [
+            'id' => $response->id,
+            'userId' => $response->user_id,
+            'surveyId' => $response->survey_id,
+            'startedAt' => $response->started_at->toIso8601String(),
+            'isCompleted' => $response->is_completed,
+        ];
+        
+        return back()->with('flash', ['response' => $responseData]);
     }
 
     public function save(SaveAnswerRequest $request, Survey $survey)
@@ -71,7 +76,7 @@ class ResponseController extends Controller
             ->firstOrFail();
 
         if ($response->is_completed) {
-            return response()->json(['error' => 'Response already completed'], 409);
+            return back()->with('error', 'アンケートは既に完了しています');
         }
 
         $validated = $request->validated();
@@ -84,7 +89,7 @@ class ResponseController extends Controller
             $value = is_array($raw) ? json_encode($raw) : $raw;
             
             if (is_string($value) && strlen($value) > 65535) {
-                return response()->json(['error' => 'Answer value too large'], 422);
+                return back()->withErrors(['answers' => '回答が長すぎます']);
             }
             
             \Log::info('Saving answer', [
@@ -110,7 +115,7 @@ class ResponseController extends Controller
             $response->update(['time_spent' => $validated['time_spent']]);
         }
 
-        return response()->json(['success' => true]);
+        return back()->with('flash', ['success' => true]);
     }
 
     public function complete(SubmitAnswerRequest $request, Survey $survey)
@@ -130,7 +135,7 @@ class ResponseController extends Controller
             ->firstOrFail();
 
         if ($response->is_completed) {
-            return response()->json(['error' => 'Response already completed'], 409);
+            return redirect()->route('home')->with('error', 'アンケートは既に完了しています');
         }
 
         DB::transaction(function () use ($validated, $response) {
@@ -142,7 +147,7 @@ class ResponseController extends Controller
                 $value = is_array($raw) ? json_encode($raw) : $raw;
                 
                 if (is_string($value) && strlen($value) > 65535) {
-                    abort(422, 'Answer value too large');
+                    abort(422, '回答が長すぎます');
                 }
                     
                 $answer = Answer::updateOrCreate(
@@ -166,7 +171,7 @@ class ResponseController extends Controller
         
         \Log::info('Response completed', ['response_id' => $response->id]);
 
-        return response()->json(['success' => true]);
+        return redirect()->route('home')->with('success', 'アンケートが完了しました。ご協力ありがとうございました。');
     }
 
     public function show(Response $response)

@@ -8,7 +8,6 @@ import { QuestionRenderer } from "@/Components/survey/QuestionRenderer"
 import { TimeWarningModal } from "@/Components/survey/TimeWarningModal"
 import { CompletionModal } from "@/Components/survey/CompletionModal"
 import { ChevronLeft, ChevronRight, Save, User } from "lucide-react"
-import axios from 'axios'
 
 interface Question {
   id: number
@@ -49,7 +48,7 @@ interface SurveyPageProps {
 }
 
 export default function Survey() {
-  const { survey, existingResponse, user } = usePage().props as SurveyPageProps
+  const { survey, existingResponse, user, flash } = usePage().props as SurveyPageProps & { flash: { response?: Response; error?: string } }
   
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({})
@@ -73,6 +72,18 @@ export default function Survey() {
   const currentQuestion = sortedQuestions[currentQuestionIndex]
 
   useEffect(() => {
+    // flashからのレスポンスデータをチェック
+    if (flash?.response) {
+      const flashResponse = flash.response
+      setResponseId(flashResponse.id)
+      if (flashResponse.startedAt) {
+        setStartTime(() => {
+          const date = new Date(flashResponse.startedAt)
+          return isNaN(date.getTime()) ? new Date() : date
+        })
+      }
+    }
+    
     // 既存のレスポンスが完了済みの場合は何もしない
     if (existingResponse?.isCompleted) {
       setIsCompleted(true)
@@ -80,10 +91,10 @@ export default function Survey() {
       return
     }
     
-    if (!responseId && !existingResponse) {
+    if (!responseId && !existingResponse && !flash?.response) {
       startSurvey()
     }
-  }, [responseId, existingResponse])
+  }, [responseId, existingResponse, flash])
 
   useEffect(() => {
     if (responseId && !isCompleted) {
@@ -112,22 +123,24 @@ export default function Survey() {
       console.log('startSurvey called')
     }
     
-    try {
-      const { data } = await axios.post(`/survey/${survey.id}/start`)
-      
-      setResponseId(data.id)
-      setStartTime(() => {
-        const date = new Date(data.started_at)
-        return isNaN(date.getTime()) ? new Date() : date
-      })
-    } catch (error: any) {
-      console.error('Failed to start survey:', error)
-      if (error.response?.status === 419) {
-        alert('セッションがタイムアウトしました。ページを更新してください。')
-      } else {
+    router.post(`/survey/${survey.id}/start`, {}, {
+      preserveState: true,
+      preserveScroll: true,
+      onSuccess: (page) => {
+        const response = page.props.flash?.response as Response
+        if (response) {
+          setResponseId(response.id)
+          setStartTime(() => {
+            const date = new Date(response.startedAt)
+            return isNaN(date.getTime()) ? new Date() : date
+          })
+        }
+      },
+      onError: (errors) => {
+        console.error('Failed to start survey:', errors)
         alert('アンケートを開始できませんでした')
       }
-    }
+    })
   }
 
   const saveAnswers = async () => {
@@ -139,31 +152,27 @@ export default function Survey() {
       timeSpent
     })
     
-    try {
-      const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: parseInt(questionId),
-        value
-      }))
-      
-      console.log('Sending to server:', {
-        url: `/survey/${survey.id}/save`,
-        data: {
-          answers: answersArray,
-          time_spent: timeSpent
-        }
-      })
-      
-      const { data } = await axios.post(`/survey/${survey.id}/save`, {
-        answers: answersArray,
-        time_spent: timeSpent
-      })
-      
-      console.log('Save response:', data)
-      setLastSaved(new Date())
-    } catch (error: any) {
-      console.error('Failed to save answers:', error)
-      // 自動保存のエラーはユーザーに通知しない（UXを妨げないため）
-    }
+    const answersArray = Object.entries(answers).map(([questionId, value]) => ({
+      question_id: parseInt(questionId),
+      value
+    }))
+    
+    router.post(`/survey/${survey.id}/save`, {
+      answers: answersArray,
+      time_spent: timeSpent
+    }, {
+      preserveState: true,
+      preserveScroll: true,
+      only: ['flash'],
+      onSuccess: () => {
+        console.log('Answers saved successfully')
+        setLastSaved(new Date())
+      },
+      onError: (errors) => {
+        console.error('Failed to save answers:', errors)
+        // 自動保存のエラーはユーザーに通知しない（UXを妨げないため）
+      }
+    })
   }
 
   const completeSurvey = async () => {
@@ -180,47 +189,38 @@ export default function Survey() {
     
     setIsSubmitting(true)
     
-    try {
-      const answersArray = Object.entries(answers).map(([questionId, value]) => ({
-        question_id: parseInt(questionId),
-        value
-      }))
-      
-      console.log('Sending complete request:', {
-        url: `/survey/${survey.id}/complete`,
-        data: {
-          answers: answersArray,
-          time_spent: timeSpent
+    const answersArray = Object.entries(answers).map(([questionId, value]) => ({
+      question_id: parseInt(questionId),
+      value
+    }))
+    
+    router.post(`/survey/${survey.id}/complete`, {
+      answers: answersArray,
+      time_spent: timeSpent
+    }, {
+      preserveState: false,
+      onSuccess: () => {
+        console.log('Survey completed successfully')
+        setIsCompleted(true)
+        setIsCompletionModalOpen(true)
+        
+        if (autoSaveInterval) {
+          clearInterval(autoSaveInterval)
         }
-      })
-      
-      const { data } = await axios.post(`/survey/${survey.id}/complete`, {
-        answers: answersArray,
-        time_spent: timeSpent
-      })
-      
-      console.log('Complete response:', data)
-      
-      setIsCompleted(true)
-      setIsCompletionModalOpen(true)
-      
-      if (autoSaveInterval) {
-        clearInterval(autoSaveInterval)
-      }
-    } catch (error: any) {
-      console.error('Failed to complete survey:', error)
-      if (error.response?.status === 422) {
-        const errorData = error.response.data
-        if (errorData.errors) {
-          const validationErrors = Object.values(errorData.errors).flat().join('\n')
+      },
+      onError: (errors) => {
+        console.error('Failed to complete survey:', errors)
+        if (errors.answers) {
+          const validationErrors = Object.values(errors).flat().join('\n')
           alert(`入力内容に問題があります:\n${validationErrors}`)
-          return
+        } else {
+          alert('アンケートを完了できませんでした')
         }
+      },
+      onFinish: () => {
+        setIsSubmitting(false)
       }
-      alert('アンケートを完了できませんでした')
-    } finally {
-      setIsSubmitting(false)
-    }
+    })
   }
 
   const handleAnswerChange = (value: string | string[]) => {

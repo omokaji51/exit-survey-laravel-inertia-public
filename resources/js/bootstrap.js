@@ -7,33 +7,8 @@
 import axios from 'axios';
 window.axios = axios;
 
-// ベースURLを設定（環境に応じて変更）
-window.axios.defaults.baseURL = window.location.origin;
-
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-
-// CSRFトークンの設定
-let token = document.head.querySelector('meta[name="csrf-token"]');
-
-if (token) {
-    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
-} else {
-    console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
-}
-
-// XSRFトークンの自動処理を有効化
 window.axios.defaults.withCredentials = true;
-window.axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
-window.axios.defaults.xsrfHeaderName = 'X-XSRF-TOKEN';
-
-// axiosインターセプターでCSRFトークンを常に最新の状態に保つ
-window.axios.interceptors.request.use(function (config) {
-    let token = document.head.querySelector('meta[name="csrf-token"]');
-    if (token) {
-        config.headers['X-CSRF-TOKEN'] = token.content;
-    }
-    return config;
-});
 
 /**
  * Echo exposes an expressive API for subscribing to channels and listening

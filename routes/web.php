@@ -30,7 +30,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // ログアウトは認証必須
-Route::post('/logout', [SurveyController::class, 'logout'])->middleware('auth');
+Route::post('/logout', [SurveyController::class, 'logout'])->middleware('auth')->name('logout');
 
 // テスト用ページ（開発確認用）
 Route::get('/test-login', fn () => Inertia::render('Auth/Login'));
@@ -47,22 +47,22 @@ if (app()->environment('testing') && env('ENABLE_TEST_ROUTES', false)) {
 
 // 認証後に閲覧できる画面
 Route::middleware(['auth'])->group(function () {
-    Route::get('/home', [SurveyController::class, 'home']);
+    Route::get('/home', [SurveyController::class, 'home'])->name('home');
 
-    Route::get('/survey/{survey}', [SurveyController::class, 'show']);
-    Route::post('/survey/{survey}/start', [ResponseController::class, 'start']);
-    Route::post('/survey/{survey}/save', [ResponseController::class, 'save']);
-    Route::post('/survey/{survey}/complete', [ResponseController::class, 'complete']);
+    Route::get('/survey/{survey}', [SurveyController::class, 'show'])->name('survey.show');
+    Route::post('/survey/{survey}/start', [ResponseController::class, 'start'])->name('survey.start');
+    Route::post('/survey/{survey}/save', [ResponseController::class, 'save'])->name('survey.save');
+    Route::post('/survey/{survey}/complete', [ResponseController::class, 'complete'])->name('survey.complete');
 });
 
 // 管理領域（admin ミドルウェア or can:access-admin に置き換え可）
 Route::middleware(['auth', 'admin'])->group(function () {
     // 読み取り操作：緩め（例: 30/min）— 名前付きリミッター推奨
     Route::middleware('throttle:admin-read')->group(function () {
-        Route::get('/admin', [AdminController::class, 'index']);
-        Route::get('/admin/responses', [AdminController::class, 'responses']);
-        Route::get('/admin/responses/{response}', [AdminController::class, 'showResponse']);
-        Route::get('/settings', [AdminController::class, 'settings']);
+        Route::get('/admin', [AdminController::class, 'index'])->name('admin');
+        Route::get('/admin/responses', [AdminController::class, 'responses'])->name('admin.responses');
+        Route::get('/admin/responses/{response}', [AdminController::class, 'showResponse'])->name('admin.responses.show');
+        Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     });
 
     // 書き込み操作：厳しめ（例: 5/min）— 名前付きリミッター推奨

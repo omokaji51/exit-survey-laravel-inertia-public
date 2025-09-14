@@ -20,6 +20,7 @@ interface HomeProps {
     email?: string
     firstName?: string
     lastName?: string
+    is_demo?: boolean
   }
   surveys: Survey[]
 }
@@ -71,6 +72,18 @@ export default function Home() {
         </header>
 
         <main className="max-w-4xl mx-auto px-4 py-8">
+          {user.is_demo && (
+            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <h3 className="font-semibold text-yellow-800 mb-2">デモユーザーモード</h3>
+              <ul className="text-sm text-yellow-700 space-y-1">
+                <li>• 簡易版アンケート（5問）のみ回答可能です</li>
+                <li>• 回答データは終了時またはログアウト時に自動削除されます</li>
+                <li>• 5分以内に回答を完了してください（未完了の場合は強制ログアウトされます）</li>
+                <li>• 何度でも繰り返し体験できます</li>
+              </ul>
+            </div>
+          )}
+          
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-2" data-testid="title-available-surveys">
               利用可能なアンケート

@@ -17,6 +17,7 @@ class User extends Authenticatable
         'last_name',
         'password',
         'role',
+        'is_demo',
     ];
 
     protected $hidden = [
@@ -27,6 +28,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'is_demo' => 'boolean',
     ];
 
     public function responses()
@@ -37,5 +39,10 @@ class User extends Authenticatable
     public function isAdmin()
     {
         return $this->role === 'admin';
+    }
+
+    public function isDemo()
+    {
+        return $this->is_demo === true;
     }
 }

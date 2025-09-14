@@ -170,6 +170,16 @@ class ResponseController extends Controller
         });
         
         \Log::info('Response completed', ['response_id' => $response->id]);
+        
+        // デモユーザーの場合、完了後に回答データをクリア
+        if (Auth::user()->isDemo()) {
+            // 少し待ってから削除（完了メッセージを表示するため）
+            $responseId = $response->id;
+            $userId = Auth::user()->id;
+            
+            // セッションに削除フラグを設定
+            session(['demo_response_to_clear' => $responseId]);
+        }
 
         return redirect()->route('home')->with('success', 'アンケートが完了しました。ご協力ありがとうございました。');
     }

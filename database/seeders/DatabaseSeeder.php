@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             AdminSettingSeeder::class,
             QuickTestSurveySeeder::class,
             TestGeneralUserSeeder::class,
+            DemoUserSeeder::class,
         ]);
     }
 }

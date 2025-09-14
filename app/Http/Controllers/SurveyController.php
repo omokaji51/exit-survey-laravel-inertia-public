@@ -27,9 +27,37 @@ class SurveyController extends Controller
     public function home()
     {
         $user = Auth::user();
-        $surveys = Survey::where('is_active', true)
-            ->with('questions')
-            ->get();
+        
+        // デモユーザーの場合、完了した回答をクリア
+        if ($user->isDemo() && session('demo_response_to_clear')) {
+            $responseId = session('demo_response_to_clear');
+            session()->forget('demo_response_to_clear');
+            
+            // 該当の回答を削除
+            $response = Response::where('id', $responseId)
+                ->where('user_id', $user->id)
+                ->first();
+                
+            if ($response) {
+                $response->answers()->delete();
+                $response->delete();
+                
+                \Log::info('Demo user response cleared after completion', [
+                    'user_id' => $user->id,
+                    'response_id' => $responseId
+                ]);
+            }
+        }
+        
+        // デモユーザーの場合は簡易版のみ表示
+        $surveysQuery = Survey::where('is_active', true)
+            ->with('questions');
+            
+        if ($user->isDemo()) {
+            $surveysQuery->where('title', 'like', '%5問%');
+        }
+        
+        $surveys = $surveysQuery->get();
 
         // 各アンケートの完了状態を確認
         $surveysWithStatus = $surveys->map(function ($survey) use ($user) {
@@ -143,6 +171,11 @@ class SurveyController extends Controller
         $user = Auth::user();
         
         if ($user) {
+            // デモユーザーの場合、回答データをクリア
+            if ($user->isDemo()) {
+                $this->clearDemoUserResponses($user);
+            }
+            
             AuditLog::log('user.logout', $user);
         }
         
@@ -152,5 +185,27 @@ class SurveyController extends Controller
         $request->session()->regenerateToken();
         
         return redirect('/');
+    }
+    
+    /**
+     * デモユーザーの回答データをクリア
+     */
+    private function clearDemoUserResponses($user)
+    {
+        // デモユーザーの全回答とその答えを削除
+        $responses = $user->responses()->with('answers')->get();
+        
+        foreach ($responses as $response) {
+            // 回答に紐づく答えを削除
+            $response->answers()->delete();
+            // 回答自体を削除
+            $response->delete();
+        }
+        
+        \Log::info('Demo user responses cleared', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'cleared_responses' => $responses->count()
+        ]);
     }
 }

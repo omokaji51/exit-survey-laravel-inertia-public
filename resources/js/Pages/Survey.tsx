@@ -44,6 +44,7 @@ interface SurveyPageProps {
   user: {
     id: number
     email?: string
+    is_demo?: boolean
   }
 }
 
@@ -117,6 +118,22 @@ export default function Survey() {
     
     return () => clearInterval(interval)
   }, [])
+
+  // デモユーザー用の5分タイムアウト
+  useEffect(() => {
+    if (user.is_demo && !isCompleted) {
+      const timeout = setTimeout(() => {
+        // 強制ログアウト
+        router.post('/logout', {}, {
+          onSuccess: () => {
+            // ログアウト時に回答データはサーバー側でクリアされる
+          }
+        })
+      }, 5 * 60 * 1000) // 5分
+      
+      return () => clearTimeout(timeout)
+    }
+  }, [user.is_demo, isCompleted])
 
   const startSurvey = async () => {
     if (process.env.NODE_ENV === 'development') {
@@ -299,6 +316,16 @@ export default function Survey() {
         </header>
 
         <main className="max-w-4xl mx-auto px-4 py-8">
+          {user.is_demo && (
+            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <p className="text-sm text-yellow-800">
+                <strong>デモユーザーモード：</strong>
+                回答データは終了時またはログアウト時に自動的に削除されます。
+                5分以内に回答を完了してください。
+              </p>
+            </div>
+          )}
+          
           <div className="mb-6">
             <ProgressBar 
               currentQuestion={currentQuestionIndex + 1} 

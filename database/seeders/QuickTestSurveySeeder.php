@@ -13,7 +13,7 @@ class QuickTestSurveySeeder extends Seeder
         $survey = Survey::create([
             'title' => '動作確認用退職者アンケート（5問）',
             'description' => '開発・テスト用の短いアンケートです。実際の退職者アンケートの前に動作確認にご利用ください。',
-            'time_limit' => 10,
+            'time_limit' => 5, // 5問に合わせて5分に設定
             'is_active' => true,
         ]);
 

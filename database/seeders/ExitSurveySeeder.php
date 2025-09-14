@@ -14,7 +14,7 @@ class ExitSurveySeeder extends Seeder
         $survey = Survey::create([
             'title' => '退職者アンケート',
             'description' => '退職に関する貴重なご意見をお聞かせください。',
-            'time_limit' => 10, // 制限時間を10分に設定
+            'time_limit' => 15, // 15問に合わせて15分に設定
             'is_active' => true,
         ]);
 

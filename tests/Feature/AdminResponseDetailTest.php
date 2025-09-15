@@ -88,6 +88,7 @@ class AdminResponseDetailTest extends TestCase
                         ->where('last_name', $this->user->last_name)
                         ->where('email', $this->user->email)
                         ->where('role', $this->user->role)
+                        ->has('is_demo')
                         ->has('email_verified_at')
                         ->has('created_at')
                         ->has('updated_at')

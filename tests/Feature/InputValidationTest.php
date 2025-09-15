@@ -265,6 +265,7 @@ class InputValidationTest extends TestCase
             'time_spent' => 300, // 5分
         ]);
         
-        $response->assertJson(['success' => true]);
+        $response->assertRedirect('/home')
+            ->assertSessionHas('success', 'アンケートが完了しました。ご協力ありがとうございました。');
     }
 }

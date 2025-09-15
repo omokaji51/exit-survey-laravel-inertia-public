@@ -21,6 +21,7 @@ interface HomeProps {
     firstName?: string
     lastName?: string
     is_demo?: boolean
+    role?: string
   }
   surveys: Survey[]
 }
@@ -57,6 +58,13 @@ export default function Home() {
                     {user?.firstName || user?.email || "ユーザー"}
                   </span>
                 </div>
+                {user?.role === 'admin' && (
+                  <Link href="/admin">
+                    <Button variant="outline" size="sm">
+                      管理画面
+                    </Button>
+                  </Link>
+                )}
                 <Button 
                   variant="outline" 
                   size="sm" 
